@@ -1,8 +1,8 @@
 # Item identity, digests, and revisions
 
-**Status:** draft for review. Settles [design](design.md) Q2 and Q3. Depends on the canonical tree ([grammar.md](grammar.md) §7) and on the contract's rules for IDs ([toolchain-api.md](toolchain-api.md) §2).
+**Status:** draft for review. Settles [design](design.md) Q2 and Q3, and settles what a record is — the identity, not a cache of it — in [decision 0012](decisions/0012-a-record-is-the-identity.md). Depends on the canonical tree ([grammar.md](grammar.md) §7) and on the contract's rules for IDs ([toolchain-api.md](toolchain-api.md) §2).
 
-§2 of the contract requires an item's ID to survive a rename, a move, and any change to its body, to be never reused, to be retired on deletion and restored on revert — and Q2 asked where that identity lives. The recommendation there was "derived IDs with a rename map in the change metadata", and this document makes that work by saying where the map lives, what makes it reproducible, and what hashes what. Without it, a fresh clone has to derive IDs from current names, so one rename on one branch invalidates every patch, diagnostic, and review anchor in flight on another.
+§2 of the contract requires an item's ID to survive a rename, a move, and any change to its body, to be never reused, to be retired on deletion and restored on revert — and Q2 asked where that identity lives. The recommendation there was "derived IDs with a rename map in the change metadata", and this document makes that work by saying where the map lives, what makes it reproducible, and what hashes what. Without it, a fresh clone would have to derive IDs from current names, so one rename on one branch would invalidate every patch, diagnostic, and review anchor in flight on another. The records are committed, so a clone reproduces every ID from the files it checked out, and they are read as the identity rather than as a cache of it: a record that disagrees with the tree is an error ([decision 0012](decisions/0012-a-record-is-the-identity.md)).
 
 ## 1. What identity has to survive
 
@@ -13,9 +13,9 @@
 | The item moves to another module, or the file moves | same ID |
 | The item is deleted | ID retired, never reappears |
 | The item's code is re-created after deletion | **new** ID |
-| The tree is edited as text outside the toolchain, e.g. `git checkout` of someone else's file | the toolchain re-derives what the text says |
+| The tree is edited as text outside the toolchain, e.g. `git checkout` of someone else's file | identity is read from the records (§4): an item no record names is unregistered and gets a birth ID, and a record that names no item of its own is `WARP-E0508 record-disagrees-with-tree`, refused and never reconciled |
 
-The last row is the cost of storing text ([design](design.md) Q1) and it is stated rather than hidden: identity is maintained by the toolchain, so a rename made by editing text looks like a deletion and a birth. That is Q1a's problem arriving by a different road, and it does not get its own answer here.
+The last row is the cost of storing text ([design](design.md) Q1) and it is stated rather than hidden: identity is recorded rather than re-derived (§4), so a rename made by editing text leaves its record naming the old place and is refused rather than read as a deletion and a birth. The one text edit the toolchain cannot see is the deletion of a record: an item whose record is removed in the same commit as its rename is unregistered, and its ID is a new birth — nothing in the tree says otherwise, and the commit that removed the record is where the change is visible. That is Q1a's problem arriving by a different road, and it does not get its own answer here.
 
 ## 2. The ID
 
@@ -43,19 +43,21 @@ Every item has one record file: `ids/<26-character id>.id` in the package root, 
 ```
 
 - `module` and `name` are the item's **current** location; `birth` and `ordinal` are immutable. A rename rewrites `name`; a move rewrites `module`.
+- **The records are committed, and they are part of the package.** `ids/` sits beside the modules ([files.md](files.md) §3), and the commit that registers an item is the commit that adds its record, so a clone reproduces every ID from the files it checked out, a rename appears in a diff as one rewritten line, and CI can check that a merge kept an item's identity. A record is not a cache the toolchain could rebuild on demand: it is the identity, and §4 reads it as one ([decision 0012](decisions/0012-a-record-is-the-identity.md)).
 - **One file per item is what makes this mergeable.** Two agents renaming two different items touch two different files and never conflict. A rename in one branch and an edit in another touch no common file. Only two renames of the same item conflict, and that conflict is correct. The cost is file count — one small file per item, in warpc's case a few hundred — which is a directory listing at read time.
 - A record is written by the toolchain when the item is registered (§4) and on every rename or move it performs.
-- Registering is idempotent: the record's content is a function of the tree and the name the item is born with, so two machines registering the same item write identical bytes and a merge keeps one copy.
+- Registering is idempotent: the record's content is fixed by the item's kind, module, and birth name and by the ordinals no record claims, so two branches registering the same new item write identical bytes and a merge keeps one copy.
 
-## 4. Deriving identity on read
+## 4. Reading identity from the records
 
-For each item in the tree, in file order:
+The tree says what the code is; the records say which item it is. For each item in the tree, in file order:
 
-1. If a record exists whose `kind`, `module`, and `name` equal the item's, the item has that ID.
-2. Otherwise the item is **unregistered**: its ID is derived as a birth (§2), using the smallest ordinal no record claims for that kind, module, and name.
-3. A record matching no item in the tree has been deleted: its `retired` is set when the deletion is accepted as a patch, and the record stays forever.
+1. If a **live** record — one whose `retired` is `false` — has the item's `kind`, `module`, and `name`, the item has that record's ID, which is its file name.
+2. An item no live record names is **unregistered**: its ID is derived as a birth (§2), using the smallest ordinal no record claims for that kind, module, and name. A retired record goes on claiming its ordinal, so re-created code gets a new ID and never the spent one, and the derivation is the same in every clone because the records it counts are the ones committed beside it.
+3. **A live record that does not name exactly one item is an error**, `WARP-E0508 record-disagrees-with-tree` ([diagnostics.md](diagnostics.md) §3), and never something to reconcile: the toolchain cannot know whether the tree or the record is right, and the two readings are opposite repairs — renaming the item back, or retiring the record and giving the code a new ID. It carries `item`, the ID its file name gives it; `record`, the record's value; and `tree`, the item the tree holds at the record's `module` and `name`, as its ID and kind, or `null` where it holds none. Two live records that name one item are the same disagreement seen from each of them, and each produces its own diagnostic.
+4. A retired record names nothing and is not checked: its `name` and `module` are where the item was, and the deletion that retired it was a patch.
 
-Reading never writes. Registration happens when a patch that includes the item is accepted, and a check on a hand-edited tree reports unregistered items with their derived IDs so an agent can use them in a patch.
+Reading never writes, and neither does it repair: a disagreement is reported, and the toolchain reads nothing further from that package. Registration writes the record when a patch that includes the item is accepted, and a check on a hand-edited tree reports an unregistered item with its derived ID so an agent can use it in a patch; the record reaches the repository with the commit that carries that patch.
 
 ## 5. Item digest
 
@@ -92,3 +94,4 @@ module block = <module path> \n
 - A diagnostic's span is item-relative and recomputed from the printed form (grammar §7), so a span survives a rename and a move.
 - The parity rule can compare two implementations object for object, because every object names items and types by an ID both implementations derive the same way from the same text.
 - The change summary (§7 of the contract) can report `moved` versus `modified`, because the record tells them apart.
+- **A merge is checkable.** CI reads the merged tree and the merged records, and they name the same items or the merge is refused ([roadmap.md](roadmap.md) §3.3's milestone 5). Without a committed record there is nothing in a checkout for that check to read.
