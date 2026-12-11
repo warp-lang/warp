@@ -28,6 +28,10 @@ In Python, Rust, Go, and TypeScript the source is text. That single fact, not th
 
 None of the right-hand column is achievable by a tool bolted onto a text-based language, because the tool does not own the source. That is the whole argument for a new language, and it survives the observation that any general-purpose language can express the same programs.
 
+**Text stays the storage form.** Git stores printed text; the toolchain derives the tree on every read, and the tree is never a committed blob. The verification is `parse(print(t)) == t` over the corpus, which makes the two forms equivalent by construction. This costs one real thing: merging between agents is the toolchain's job — `warpc` applies disjoint patches structurally and rejects same-item ones — so a merge performed outside it, by `git merge` or a hosting provider's merge button, degrades to a textual merge (Q1a). It buys back every editor, every reviewer, and every tool that is not Warp, and those are not negotiable: a language nobody can read is not a language for people reviewing it.
+
+The corollary is the part that is genuinely new, and it is what "built in from the beginning" has to mean. Every language in use predates agents, so its agent support is a convention bolted onto a grammar that knows nothing about it: `AGENTS.md` beside the code, skills in a directory no compiler reads, tool manifests described in prose, examples in a test framework the language cannot see. None of that can be fixed by changing the syntax after the fact, because the syntax is already load-bearing for millions of files. Warp can put that surface inside the language — the instruction, the skill, the example, the effect, the precondition — so each is checked, addressed by ID, diffed against the code it governs, and visible in review.
+
 ## 3. What the model already knows, and what it doesn't
 
 Warp's syntax is C- and Java-style on purpose. Models have seen braces, `if`, `for`, and `->` millions of times, and novelty in spelling is a cost paid on every token. But nobody should expect a model to be *better* at Warp than at Python because the keywords look familiar: exposure wins on fluency, and Warp's exposure is near zero.
@@ -40,7 +44,7 @@ That is testable, and §7 puts it in the benchmark. If it turns out false, the s
 
 ## 4. The guarantees
 
-These seven are the product. Each is a property of the source representation, and each makes one class of agent failure impossible rather than inadvisable.
+These eight are the product. Each is a property of the source representation, and each makes one class of agent failure impossible rather than inadvisable.
 
 ### G1. A change is a patch against the tree, not a region of text
 
@@ -84,6 +88,12 @@ These seven are the product. Each is a property of the source representation, an
 **Removes.** Guess-and-compile. The same mistake always produces the same message, and the message carries the edit.
 **Costs.** Discipline: no ad-hoc error strings anywhere in the implementation, ever.
 
+### G8. The instruction surface is a language item
+
+**Mechanism.** A module declares the instructions and skills that govern it — the scope, the items they apply to, the text — as declarations next to the code rather than as a file beside it. They carry IDs like any other item, so they are patched, checked, summarised, and reviewed together with the items they govern. A reference from an instruction to a function is resolved by the checker, and a skill that names a toolchain command the toolchain no longer has is a diagnostic rather than a stale paragraph.
+**Removes.** Instruction drift — an `AGENTS.md` describing a function that was renamed, a skill calling a flag that was removed — and, more importantly, the instruction change that arrives buried in a large diff nobody read. An instruction change is a semantic change in the summary, so it cannot hide. Since instructions are input to agents, that visibility is also the security property: a change to an agent's instructions is reviewed like a change to its code.
+**Costs.** Grammar surface, a scope model that must not turn a codebase into prompt soup, and a discipline the ecosystem does not have yet: everyone who writes instructions for agents starts writing them where the compiler can see. A repository-level `AGENTS.md` remains, for humans and for tools that do not speak Warp.
+
 ## 5. What the first version keeps
 
 The README has eight goals. The first version keeps the ones that make the claim in §1 true, and names the cost of postponing the rest.
@@ -98,6 +108,7 @@ The README has eight goals. The first version keeps the ones that make the claim
 | 6. Traceability | yes, as change metadata rather than a language feature | Cheap if the change record exists (§8 of the contract) |
 | 7. Fast, incremental checking | yes — G6 | Multiplies with the size of the fleet |
 | 8. Native performance | **later** | See §6 |
+| — (not in the README list) Instruction surface | yes, module-scoped — G8 | It is the difference between supporting agents and being built for them |
 
 Postponing goal 8 does not gut the language: an interpreted Warp still removes textual merges and vague errors. But native codegen determines the backend, which is the single largest engineering cost in the project, and it is the goal that pays back agent productivity last.
 
@@ -138,7 +149,9 @@ Steps 1 and 2 can run at the same time, and step 4 should start early enough to 
 
 ## 9. Open questions
 
-**Q1 — Where does the tree live?** Is the canonical tree what git stores — committed, and binary to every tool that is not Warp — or does git store the printed text, with the tree canonical in memory and over the API? A committed tree makes GitHub's diff view meaningless and blinds every non-Warp tool; text in git keeps review familiar but makes the tree derived and re-parsed on every edit. *Recommendation for v1: text in git, tree canonical in memory and over the API, verified by `parse(print(t)) == t` over the corpus.* Revisit once the semantic summary is trusted more than the diff.
+**Q1 — Settled: text is the storage form.** Git stores printed text; the tree is derived on every read and is never a committed blob, verified by `parse(print(t)) == t` over the corpus. What this costs is that structure is enforced by the toolchain rather than by the file format: agent-to-agent merging runs through `warpc` (contract §3), and a merge done outside it degrades to a textual one.
+
+**Q1a — Still open: how does the toolchain survive `git merge`?** Three options: `warpc` ships a git merge driver, which keeps today's flow but is bypassed whenever a hosting provider merges textually; branches merge only through the toolchain and the hosting side refuses anything else; or CI verifies the merge instead of performing it, re-deriving both sides' patches structurally and failing when the textual result differs from the structural one. The third is the only one that works behind a GitHub merge button, and it weakens G1 from "overlapping edits cannot merge" to "an overlapping merge is caught before it lands". This needs a decision before the first external contributor exists, not before the checker works.
 
 **Q2 — How are stable IDs stored?** In the source, where they are visible and noisy on rename, or derived and kept in a sidecar index, where they are invisible and fragile to out-of-band text edits? *Recommendation: derived IDs, with a rename map in the change metadata so an ID survives renames without living in the source.* The contract treats IDs as opaque so this can be settled without breaking clients.
 
