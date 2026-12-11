@@ -201,10 +201,10 @@ Traceability lives here, not in the language: the commit message references the 
 
 ## 9. Transports
 
-- **`warpc check --json [path]`** — one-shot, for CI and for agents that spawn a process per step. Writes one JSON object per line: diagnostics as they are produced, then the status object.
+- **`warpc check --json [path]`** — one-shot, for CI and for agents that spawn a process per step. Writes **one** JSON object: the response of §5, diagnostics and status together. A stream of diagnostics as they are produced is what `serve`'s `subscribe` is for, and a client that wants one gets it there; a client that wants an answer gets one line.
 - **`warpc serve`** — long-lived, JSON-RPC 2.0 over stdio. Same objects. Adds `subscribe` (stream diagnostics per item as they are produced), `revision` notification on accepted patches from any client, and `summary(from, to)`.
 - Exit codes from the CLI: `0` ok, `1` diagnostics, `2` usage or contract mismatch, `3` incomplete.
-- The CLI is a subset of `serve`: every CLI answer must be reproducible through `serve` with the same revision.
+- The CLI is a subset of `serve`: every CLI answer must be reproducible through `serve` with the same revision, and it is one response object rather than a fragment of a session.
 
 ## 10. Versions
 
