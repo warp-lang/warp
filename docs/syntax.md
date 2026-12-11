@@ -136,9 +136,12 @@ fn parse_header(bytes: &Bytes) -> Header | BadMagic | ShortBuffer effect {io} re
 
 example "rejects a short buffer" {
     match parse_header(&empty_bytes()) {
-        BadMagic { got } => assert(got != magic_number),
-        ShortBuffer => (),
-        Header { magic, len } => panic("accepted a header from an empty buffer"),
+        BadMagic { got } => std::assert(got != magic_number)
+        ShortBuffer => ()
+        Header {
+            magic
+            len
+        } => std::panic("accepted a header from an empty buffer")
     }
 }
 

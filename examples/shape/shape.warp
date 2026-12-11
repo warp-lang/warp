@@ -7,14 +7,20 @@ type Point {
 
 type Shape {
     Dot { at: Point }
-    Line { from: Point, to: Point }
+    Line {
+        from: Point
+        to: Point
+    }
 }
 
 // The area a shape covers: one cell for a dot, a rectangle for a line.
 fn area(shape: &Shape) -> Int {
     match shape {
-        Dot { at } => 1,
-        Line { from, to } => (to.x - from.x) * (to.y - from.y),
+        Dot { at } => 1
+        Line {
+            from
+            to
+        } => (to.x - from.x) * (to.y - from.y)
     }
 }
 

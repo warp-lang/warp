@@ -22,7 +22,10 @@ pub fn check(header: Header) -> Header | BadMagic {
 example "rejects a header with the wrong magic number" {
     let header = Header { magic: 0x0000, len: 0 }
     match check(header) {
-        BadMagic { got } => std::assert(got == 0),
-        Header { magic, len } => std::panic("accepted a header with the wrong magic number"),
+        BadMagic { got } => std::assert(got == 0)
+        Header {
+            magic
+            len
+        } => std::panic("accepted a header with the wrong magic number")
     }
 }
