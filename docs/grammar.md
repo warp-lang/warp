@@ -123,7 +123,7 @@ primitive   = "Bool" | "Int" | "U32" | "F64" | "String" | "Bytes"
 ```
 
 - `&` binds tighter than `|`, so `&Bytes | BadMagic` is a union of a reference and an error case. The return type of a `fn` type runs to the end of the type, so `fn(A) -> T | E` is a function returning a union; parenthesize the `fn` type to put a union around it.
-- `()` is the unit type; `(A,)` is the one-element tuple.
+- `()` is the unit type and the unit value; `(A,)` is the one-element tuple.
 - A reference may name its lifetime: `&'a Bytes`, `&'a mut List<T>`. Elision supplies it wherever Rust's three rules decide ([model.md](model.md) §4), so most references are written `&Bytes` and need no lifetime at all.
 - Lifetimes are declared in `type_params` alongside type parameters: `fn first<'a, T>(l: &'a List<T>) -> &'a T`, and `type Header<'src> { text: &'src String }` used as `Header<'src>`.
 
@@ -177,7 +177,7 @@ postfix_expr= primary , ( "(" , arguments? , ")" | "[" , expr , "]"
             | "." , ( IDENT | INT ) | "::" , ( IDENT | type_args ) )*
 primary     = INT | FLOAT | STRING | "true" | "false"
             | path
-            | "(" , expr , ")"
+            | "(" , expr , ")" | "(" , ")"
             | block
             | if_expr | while_expr | for_expr | match_expr
             | "error" , TYPE_IDENT , ( "{" , init_list? , "}" )?
