@@ -94,6 +94,29 @@ A milestone is a unit of "done": it states what it delivers, the exit criteria a
 
 **Does not do:** printing (4), name resolution or types (6), or contract checking; a program with three type errors parses cleanly and is milestone 6's problem.
 
+#### Milestone 4 — the printer
+
+**Status:** `planned`. **Repository:** `warpboot`.
+
+**Goal:** the printed form stops being an aspiration. Design Q1 stores text in git, derives the tree on every read, and calls the two equivalent — which is true only once the printer is total, idempotent, and an inverse of the parser.
+
+**Delivers**
+
+- **A printer for every node** in [grammar.md](grammar.md) §7, following §8's rules: four-space indentation, no wrapping ever, one blank line between items and none inside a block, decimal numbers, one canonical escape set, doc text and remarks where they belong.
+- **The capacity to print a tree a client did not derive** — the tree from `patch` — which is what makes the property testable rather than self-confirming.
+- **The `parse` operation** of the contract's §4 that clients holding text need, exercised in tests even before `serve` exposes it.
+
+**Exit criteria**
+
+- **Round-trip**: for every case in the corpus, `parse(print(t)) == t` on the trees, not on the text.
+- **Idempotence**: `print(parse(print(t))) == print(t)` for every case.
+- **Totality**: no case panics, and a property over the corpus asserts that printing never fails.
+- A deliberate bug fails the check — a wrapped line, a missing space, a base other than decimal, a reordered `else` — each of which is a rule in §8 and none of which the property would otherwise catch on its own.
+
+**Depends on:** milestone 3 — there is nothing to print without a tree.
+
+**Does not do:** a `fmt` command on the CLI (the contract has no such operation, and adding one is a contract change before it is a need), or text edits of any kind; patches are structural ([decision 0005] is the shape a span takes, not an editing surface).
+
 ### 3.4 After the five
 
 Evaluation and `std`; `warpc`'s first module in Warp; corpus parity; `warpc` building itself. Listed here rather than defined, because each depends on what the five before it discover — in particular on the evaluator speed gate, which decides whether the bootstrap needs a backend before `warpc` is large rather than after.
