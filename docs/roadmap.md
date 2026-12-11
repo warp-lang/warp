@@ -115,7 +115,7 @@ A milestone is a unit of "done": it states what it delivers, the exit criteria a
 
 **Depends on:** milestone 3 — there is nothing to print without a tree.
 
-**Does not do:** a `fmt` command on the CLI (the contract has no such operation, and adding one is a contract change before it is a need), or text edits of any kind; patches are structural ([decision 0005] is the shape a span takes, not an editing surface).
+**Does not do:** a `fmt` command on the CLI (the contract has no such operation, and adding one is a contract change before it is a need), or text edits of any kind; patches are structural, and [decision 0005](decisions/0005-a-span-names-an-item-or-a-file.md) is about the shape a span takes rather than an editing surface.
 
 ### 3.4 After the five
 
