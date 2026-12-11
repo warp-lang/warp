@@ -2,8 +2,6 @@
 
 Warp is a statically typed, compiled language designed to be written mostly by AI agents working in parallel, and reviewed by humans. Many agents edit one codebase at the same time; humans read the meaning of each change rather than every line of text.
 
-Warp is not a language for building AI agents. It's a language for writing software with them.
-
 **Status: design stage.** There is no working compiler yet.
 
 ## Why Warp exists
