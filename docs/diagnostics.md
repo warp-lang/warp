@@ -37,6 +37,8 @@ The digits are drawn from the class, not from the order codes were minted in: `E
 
 Every code in use, with the one condition that produces it, the template whose name appears in `message.template`, whether a fix is offered, and the document that governs it.
 
+This table is the only list of codes there is. A client that needs the set without reading prose — an editor offering a filter, a harness enumerating what to expect — has no file to read, and no other document in this repository holds one; publishing the catalog in a machine-readable form, and checking it against this table, is a change of its own ([#134](https://github.com/warp-lang/warp/issues/134)).
+
 | Code | Template | Fires when | Fix | Governed by |
 | --- | --- | --- | --- | --- |
 | `E0001` | `bad-escape` | A backslash in a string is followed by a character that is not an escape | none | [grammar](grammar.md) §1 |
@@ -59,7 +61,9 @@ Every code in use, with the one condition that produces it, the template whose n
 | `E0017` | `unknown-character` | A character that is not part of Warp: not punctuation the grammar accepts, and not a control character (`E0012`'s problem) | none | [grammar](grammar.md) §1 |
 | `E0019` | `unexpected-token` | The token here is not one the grammar allows; carries what was allowed and what was found | none | [grammar](grammar.md) §2–§6 |
 | `E0020` | `unclosed-delimiter` | A `(`, `[`, `{`, or string interpolation opened and never closed; carries the delimiter and the offset it opened at | none | [grammar](grammar.md) §4 |
-| `E0101` | `type-mismatch` | An expression's type is not the type its position requires; carries `types.expected` and `types.found` | insert a cast, where the two types are numeric or the difference is a literal's type | [types](types.md) §7, §9 |
+| `E0101` | `type-mismatch` | An expression's type is not the type its position requires — an argument, a return value, a `let` annotation, a condition, or a contract clause, where the position requires `Bool`; carries `types.expected` and `types.found` | insert a cast, where the two types are numeric or the difference is a literal's type | [types](types.md) §7, §9; [model](model.md) §10 |
+| `E0102` | `unresolved-name` | A path in a type, an expression, or a pattern names no item in scope; carries `path`, the path's segments | none: which item was meant is not derivable from the name | [types](types.md) §10 |
+| `E0103` | `argument-count-mismatch` | A call's argument count is not the count of parameters its callee takes; carries `callee`, `takes`, and `given` | none: which argument was added or left out is not derivable | [types](types.md) §3 |
 | `E0132` | `effect-not-declared` | A body calls a function whose effects are not a subset of its own; carries `effect` and `callee` | add the effect to the signature | [model](model.md) §9 |
 | `E0201` | `use-after-move` | A moved value is used again | insert `clone(…)` | [model](model.md) §2 |
 | `E0202` | `partial-move` | A field is moved out of a value | clone the field | [model](model.md) §2 |
@@ -70,6 +74,7 @@ Every code in use, with the one condition that produces it, the template whose n
 | `E0302` | `unhashable-key` | A `Map` key type is not structurally hashable | none | [types](types.md) §6 |
 | `E0303` | `module-path-mismatch` | A file's `module` item does not equal its derived path | rewrite the declaration, or move the file where one is determined | [types](types.md) §10, [files](files.md) §2 |
 | `E0304` | `private-item` | A name resolves to an item not visible from the referring module | add `pub`, when both are in one package | [types](types.md) §10 |
+| `E0401` | `effect-in-contract` | A `requires` or `ensures` expression calls a function that declares an effect; carries `effect` and `callee` | none: removing the call removes the guarantee the clause states | [model](model.md) §10 |
 | `E0412` | `unresolved-instruction-reference` | An `instruction` or `skill` names an item that does not exist | from the change record, when the referent can be identified | [contract](toolchain-api.md) §2.1 |
 | `E0501` | `unknown-item` | A patch edits an ID no item in the package has | none | [contract](toolchain-api.md) §4 |
 | `E0502` | `expectation-mismatch` | An edit's `expect` is not the digest the target item has now | none: the client retries from `current` | [contract](toolchain-api.md) §3 |
@@ -84,7 +89,7 @@ Every code in use, with the one condition that produces it, the template whose n
 
 A code is a promise in four parts, and a row that cannot fill all four is not ready:
 
-1. **One condition.** A code fires in exactly one situation. Two conditions that read alike are two codes — and, since the same mistake must always produce the same message, one condition is one code across every codepath.
+1. **One condition.** A code fires in exactly one situation. Two conditions that read alike are two codes — and, since the same mistake must always produce the same message, one condition is one code across every codepath. A condition that can stand in more than one place is still one code: a name that resolves to nothing is `WARP-E0102` whether it stands in a type, a call, or a pattern, because the span says where it stood and two codes would give one mistake two messages. Two conditions that are both about names stay two codes: `E0102` is a name that resolves to nothing and `E0304` a name that resolves to an item the referring module may not see, and neither substitutes for the other.
 2. **A template name** that is unique to it and appears verbatim in `message.template`. Templates are kebab-case and named after the condition, not after the fix.
 3. **Parameters** that the template needs, named as the contract names them (`effect`, `callee`, `path`, `offset`), never a rendered sentence.
 4. **A fix, or a statement of why none can be guaranteed.** Contract §6 requires that applying a fix makes the diagnostic stop firing. A fix that cannot promise that is not offered, and the row says so rather than leaving the column blank. The eight `0xxx` codes all answer "none" for one reason: a fix addresses an item's text, and a file that failed before it became items has none ([decision 0005](decisions/0005-a-span-names-an-item-or-a-file.md)).
