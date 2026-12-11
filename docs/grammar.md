@@ -169,9 +169,10 @@ continue_statement = "continue"
 | 9 | `a << b`, `a >> b` | left |
 | 10 | `a + b`, `a - b` | left |
 | 11 | `a * b`, `a / b`, `a % b` | left |
-| 12 | `!a`, `-a`, `&a`, `&mut a`, `*a` | prefix |
-| 13 | `f(a)`, `a[i]`, `a.name`, `a::b`, `a::<T>` | postfix |
-| 14 | literal, name, `(…)`, block, `if`, `while`, `for`, `match`, `error`, struct literal | — |
+| 12 | `a as T` | left |
+| 13 | `!a`, `-a`, `&a`, `&mut a`, `*a` | prefix |
+| 14 | `f(a)`, `a[i]`, `a.name`, `a::b`, `a::<T>` | postfix |
+| 15 | literal, name, `(…)`, block, `if`, `while`, `for`, `match`, `error`, struct literal | — |
 
 ```
 expr        = "try"? , or_expr
@@ -184,7 +185,8 @@ eq_expr     = cmp_expr , ( ( "==" | "!=" ) , cmp_expr )?
 cmp_expr    = shift_expr , ( ( "<" | "<=" | ">" | ">=" ) , shift_expr )?
 shift_expr  = add_expr , ( ( "<<" | ">>" ) , add_expr )*
 add_expr    = mul_expr , ( ( "+" | "-" ) , mul_expr )*
-mul_expr    = unary_expr , ( ( "*" | "/" | "%" ) , unary_expr )*
+mul_expr    = cast_expr , ( ( "*" | "/" | "%" ) , cast_expr )*
+cast_expr   = unary_expr , ( "as" , atom_ty )*
 unary_expr  = ( "!" | "-" ) , unary_expr
             | ( "&" , "mut"? ) , unary_expr
             | "*" , unary_expr
@@ -210,6 +212,7 @@ match_arm   = pattern , "=>" , ( expr | block )
 ```
 
 - `try` applies to the whole expression to its right: `try a + b` is `try (a + b)`. There is no postfix `?` (R4), and `try` never appears in the middle of an expression — write `let x = try f()` and use `x`.
+- A cast binds tighter than arithmetic and looser than a unary operator, as in Rust: `-x as U32` is `-(x as U32)` and `a * b as U32` is `a * (b as U32)`. Its target is a single type atom, so `x as U32 | E` does not parse; parenthesize the union. Which casts exist is [types.md](types.md) §7's rule.
 - Comparison is non-associative: `a < b < c` is `WARP-E0007 chained-comparison`. There is no ternary and no compound assignment; both are a second spelling of something already written one way (R1).
 - Bitwise operators take two integers of the same type and yield that type: `&`, `|`, and `^` on `Int` and `U32`, and `<<` and `>>` shifting by a `U32`. A shift by the type's width or more aborts, as overflow does ([model.md](model.md) §8), and `>>` on an `Int` is arithmetic, so it preserves the sign. `&`, `|`, or `^` on a `Bool` is a type error; write `&&`, `||`, and `!`.
 - The precedence order is C's and Rust's, which puts `&`, `|`, and `^` below `==`: `a & b == c` groups as `a & (b == c)`. That grouping surprises a reader, and it is kept because the two languages a model has seen most group it that way, and a different grouping would surprise it more.
@@ -272,6 +275,7 @@ The printer is total: every tree prints. R1's one spelling is what it emits, and
 7. Numbers print in decimal with no separators: `0x10` prints as `16`. A float prints in the shortest form that reads back as the same value.
 8. Strings print with the smallest escape set: `\\`, `\"`, `\n`, `\r`, `\t`, and `\u{…}` for other control characters. Interpolation prints as `{expr}` with `expr` printed.
 9. `try` prints with one space: `try f(x)`.
+10. A cast prints with one space on each side of `as`: `x as U32`.
 
 Anything the printer would otherwise have to choose — a blank line, a wrap, a base, a spacing — is a rule above instead of a choice. That is what makes the printed form a function of the tree, and what makes `parse(print(t)) == t` checkable rather than aspirational.
 
