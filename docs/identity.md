@@ -59,7 +59,7 @@ Reading never writes. Registration happens when a patch that includes the item i
 
 ## 5. Item digest
 
-An item's digest is `sha256:` followed by the SHA-256 of its canonical bytes as [grammar.md](grammar.md) §7 defines them — the item's subtree only, without its doc text's neighbours and without anything the toolchain added. Two implementations that print the same text and derive the same tree produce the same digest from it; that is the property the parity rule is built on.
+An item's digest is `sha256:` followed by the SHA-256 of its canonical bytes as [grammar.md](grammar.md) §7 defines them — the item's own node, whole, without its doc text's neighbours and without anything the toolchain added. **No key of the node is left out**, and `name` is a key of every item node, so a rename changes the digest even though it cannot change the ID (§2); [decision 0011](decisions/0011-the-digest-covers-the-whole-node.md) is why nothing is excluded. Two implementations that print the same text and derive the same tree produce the same digest from it; that is the property the parity rule is built on.
 
 ## 6. Revision
 
@@ -74,7 +74,7 @@ module block = <module path> \n
 
 - Modules are sorted by path, byte order. Within a module, items are sorted by ID, byte order, not by source order: a move inside a file must not change the revision.
 - A module with no items contributes its own line, so adding an empty file is a visible change.
-- The revision therefore changes when an item's content changes, when an item is added, removed, or moved, and when the set of modules changes — and it does not change when an item is renamed, because a rename changes neither its ID nor its digest. **A revision is not a commit**: it identifies a state of the tree, and the contract's `committed` field is what says whether that state reached the repository.
+- The revision therefore changes when an item's content changes, when an item is renamed, when an item is added, removed, or moved, and when the set of modules changes. A **rename** moves the revision because `name` is a key of the node the item digest covers (§5): the ID survives a rename (§2) and the digest does not, and those are two promises rather than one ([decision 0011](decisions/0011-the-digest-covers-the-whole-node.md)). Reordering two items inside one file still leaves the revision alone, because items are sorted by ID and not by source order. **A revision is not a commit**: it identifies a state of the tree, and the contract's `committed` field is what says whether that state reached the repository.
 
 ## 7. Interface digest, and the unit of checking (settles Q3)
 
@@ -82,7 +82,7 @@ module block = <module path> \n
 
 - An item's **interface** is its signature: parameter and return types, its effect set, its contract clauses, its type parameters, and its visibility.
 - An interface digest is the SHA-256 of the canonical bytes of that signature **after substituting, for every declared type named in it, that type's representation digest** — the digest of its fields and variants, recursively. The substitution is what makes the cache sound: adding a field to `Header` changes what a caller of `parse_header` must know even though `parse_header`'s own text is untouched.
-- A type's **representation digest** covers its fields and variants but not its name, so renaming a type does not invalidate its users' checks while changing a field does.
+- A type's **representation digest** covers its fields and variants but not its name, so renaming a type does not invalidate its users' checks while changing a field does. It is a second digest with a second job: the name is excluded here on purpose, so a rename costs the type its own check entry and no user's, while the item digest of §5 covers the name and the revision moves ([decision 0011](decisions/0011-the-digest-covers-the-whole-node.md)).
 - Bodies are not in an interface, and neither are doc text, remarks, examples, or instructions: changing a body never invalidates a caller, and changing an example invalidates only the item that owns it.
 - A check is keyed by `(item digest, sorted interface digests of every item and type the item names directly, checker version)`. Two clients at the same revision get the same key, which is what makes a shared cache answer the same question twice.
 

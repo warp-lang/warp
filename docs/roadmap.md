@@ -157,7 +157,7 @@ It also made a gap visible in §7 rather than in the code: an item's `remarks` l
 - **Rename in one branch, edit in another**: the merge keeps one ID and the record file shows the rename.
 - **Two edits to one item**: `git merge` accepts the text and `merge-check` fails it, naming the item — the test that proves decision 0004 does what it says.
 - **A resent patch** applies nothing twice and returns the same revision.
-- **A rename and a move inside a file** leave the revision unchanged.
+- **A rename moves the revision; a move inside a file does not.** Renaming an item rewrites `name` in its record, keeps its ID ([identity.md](identity.md) §2), and changes its digest and the revision, because `name` is part of the node the digest covers ([identity.md](identity.md) §5, [decision 0011](decisions/0011-the-digest-covers-the-whole-node.md)); reordering two items in one file changes neither.
 
 **Depends on:** milestone 4 — the comparison is between printed forms.
 
