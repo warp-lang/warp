@@ -111,10 +111,23 @@ Illustrative — the rules above are the proposal, this is what they look like.
 ```warp
 module header
 
+type Header {
+    magic: U32
+    len: U32
+}
+
+error BadMagic {
+    got: U32
+}
+
+error ShortBuffer
+
+const magic_number: U32 = 0x5741
+
 // Reads the header block from a byte stream.
-fn parse_header(bytes: Bytes) -> Header effect {io} requires bytes.len >= 4 {
+fn parse_header(bytes: &Bytes) -> Header | BadMagic | ShortBuffer effect {io} requires bytes.len >= 4 {
     let magic = read_u32(bytes, 0)
-    if magic != MAGIC {
+    if magic != magic_number {
         return error BadMagic { got: magic }
     }
     let len = read_len(bytes, 4)
@@ -122,11 +135,15 @@ fn parse_header(bytes: Bytes) -> Header effect {io} requires bytes.len >= 4 {
 }
 
 example "rejects a short buffer" {
-    assert is_error(parse_header(Bytes {}))
+    match parse_header(&empty_bytes()) {
+        BadMagic { got } => assert(got != magic_number),
+        ShortBuffer => (),
+        Header { magic, len } => panic("accepted a header from an empty buffer"),
+    }
 }
 
 skill call_parse_header for [parse_header] {
-    "Never pass untrusted bytes to parse_header; call validate on the result first."
+    "Never pass untrusted bytes to parse_header; check the length and the magic number first."
 }
 ```
 
