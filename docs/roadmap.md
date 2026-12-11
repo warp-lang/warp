@@ -152,7 +152,7 @@ A milestone is a unit of "done": it states what it delivers, the exit criteria a
 **Delivers**
 
 - **Name resolution**, with visibility, module paths, and the `std` module's declarations.
-- **Types**: the seventeen rules of [types.md](types.md), including the interface digest of §7 so that a check is cached by item and reused.
+- **Types**: the rules of [types.md](types.md) — primitives, nominal types, references and lifetimes, generics, the two collections, literals, casts, and rendering — including the interface digest of its §7, so that a check is cached by item and reused.
 - **Effects**: declared, never inferred, over-declared freely ([model.md](model.md) §9).
 - **Contracts and examples**: `requires` and `ensures` type-checked against their parameters and `result`, examples collected into their item.
 - **Every `1xxx`, `2xxx`, `3xxx`, and `4xxx` code** in [diagnostics.md](diagnostics.md) §3, each with the fix the catalog promises.
