@@ -21,14 +21,14 @@ If you are blocked on an issue, say so on the issue and stop. Do not silently wi
 ## Issues
 
 - **Where:** issues are GitHub issues on this repository. File and discuss them there, not in a separate tracker or a file in the repo.
-- **Title:** the problem, stated in the present tense. "Checker accepts a missing effect declaration", not "Fix effect checking".
+- **Title:** the problem, stated in the present tense, prefixed with its type: "FEAT: Parse failure reports the wrong line", not "Fix effect checking". The eight types are defined once, in [how the repositories work](docs/repositories.md) §7, and a type is also a label (`type/…`).
 - **Body:** what happens now, what should happen, and how a reviewer can tell the two apart. Link related issues and the design section that governs the behavior.
 - **Scope:** a single, reviewable unit of work. If it needs "and also", it is two issues.
 - **Labels:** apply the best-fitting existing label. Do not invent new ones without asking.
 
 ## Pull requests
 
-- **Title:** matches the change, e.g. `Specify effect declarations in function signatures`. Reference the issue number if the project convention uses it.
+- **Title:** matches the change and repeats its issue's type prefix, e.g. `FEAT: Specify effect declarations in function signatures`. Reference the issue number if the project convention uses it.
 - **Description:** `Closes #<n>`, then a short semantic summary: what changed in the spec or corpus, and what a reviewer should check.
 - **Size:** the smallest change that resolves the issue. A reviewer should be able to verify it in one sitting.
 - **Checks:** run whatever the repository provides (formatting, spec lint, corpus tests) before opening the PR, and say in the description what you ran and what it produced. Never claim a check passed that you did not run.
