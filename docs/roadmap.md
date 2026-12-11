@@ -56,7 +56,17 @@ Each of these has been decided against, deferred, or half-decided in the documen
 | Traits and method syntax | Comparators and free functions cover what the library does today. | [types.md](types.md) §11 |
 | Escaping closures | Non-escaping closures cover "apply this to every element"; stored callbacks do not. | [model.md](model.md) §7 |
 | Package dependencies and a registry | Nothing consumes a package yet. | [files.md](files.md) §6 |
-| The benchmark harness | Design §7's five hypotheses are unmeasured; it needs the fleet the language is for. | [design](design.md) §7 |
+| The benchmark repository | About fifty small problems in its own repository, each solved by an agent twice — once in a baseline language, once in Warp — so H1–H5 are measured on the same tasks rather than on anecdotes. | [design](design.md) §7 |
+
+### The benchmark repository
+
+Design §7 asks five questions — do disjoint changes stop conflicting, do edits land where they were aimed, are there fewer check cycles to green, is iteration faster, is review cheaper — and each needs a number before the language can be said to work. The plan for getting them:
+
+- **About fifty problems**, LeetCode-sized: a statement, a hidden test, and a starting point small enough that an agent can finish in one session.
+- **Two runs per problem**, one in a baseline language and one in Warp, with the same agent, the same statement, and the same hidden test. The baseline run is not a simulation of what Warp would save; it is what the agent did without Warp.
+- **Measured from the transcript and the repository**, not from self-report: merge conflicts per hundred changes, edits that applied and preserved intent as judged by the hidden test, check cycles to first green, p50 and p95 time from edit to diagnostic, and reviewer minutes per accepted change.
+
+It stays `planned` with no version because it cannot measure anything until something compiles, and it is a separate repository because its tasks are not correctness cases for this language ([corpus.md](corpus.md) §8).
 
 ## 5. How this page changes
 
