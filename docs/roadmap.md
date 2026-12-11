@@ -34,12 +34,12 @@ A milestone is a unit of "done": it states what it delivers, the exit criteria a
 | 0 | `warpboot` | CLI, `serve` transport, the version handshake, `SPEC.lock`, CI |
 | 1 | `warpboot` | The lexer: tokens, `E0001`, `E0002`, `E0017`, `E0018`, wired into `check` |
 | 2 | `warp`, `warpboot` | The corpus of accepted and rejected programs, `warpboot corpus`, and a CI job that runs it at the pinned commit |
+| 3 | `warpboot` | The parser: every production of §2–§6, the tree's node shapes, seven more codes, and the truncated-token-stream property |
 
-### 3.2 The next four
+### 3.2 The next three
 
 | Milestone | Repository | Delivers | Depends on |
 | --- | --- | --- | --- |
-| 3 | `warpboot` | The parser, and the tree's node shapes | 2 |
 | 4 | `warpboot` | The printer, and `parse(print(t)) == t` over the corpus | 3 |
 | 5 | `warpboot` | Identity, `patch`, revisions, and the structural merge check | 4 |
 | 6 | `warpboot` | Checking: names, types, effects, contracts, examples, and the speed gate | 5 |
@@ -70,11 +70,11 @@ A milestone is a unit of "done": it states what it delivers, the exit criteria a
 
 **How it landed.** The cases are [warp#76](https://github.com/warp-lang/warp/pull/76): five examples and nine tests, one per reachable code, with the eleven codes that need a parse or a package root named and explained in `tests/README.md`. The harness is [warpboot#17](https://github.com/warp-lang/warpboot/pull/17), and the job that keeps both honest is [warpboot#19](https://github.com/warp-lang/warpboot/pull/19): every push builds the compiler, checks out `warp` at `SPEC.lock`, and runs the corpus over `examples/` and `tests/`. The two exit criteria a CI run can check are the job's two steps; the third was checked by editing one field of one expected file, which failed with `diagnostics[0].span.from: expected 26, got 27`.
 
-The corpus cannot grow much until the parser does: eight of the eleven codes with no case are waiting for it, which is milestone 3's first delivery.
+The corpus grew with the parser, which brought seven codes and a case per production; what is left in the `0xxx` class is three codes that need a package root (`E0013`–`E0015`) and one, `E0007`, that needs a rule about a parsed expression.
 
 #### Milestone 3 — the parser
 
-**Status:** `planned`. **Repository:** `warpboot`.
+**Status:** `done`. **Repository:** `warpboot`.
 
 **Goal:** tokens become the canonical tree's items, and `check` answers completely about a file's shape.
 
@@ -97,6 +97,15 @@ The corpus cannot grow much until the parser does: eight of the eleven codes wit
 **Depends on:** milestone 2 — the cases are the exit criteria.
 
 **Does not do:** printing (4), name resolution or types (6), or contract checking; a program with three type errors parses cleanly and is milestone 6's problem.
+
+**How it landed.** The parser is [warpboot#23](https://github.com/warp-lang/warpboot/pull/23): every item, statement, expression row, pattern, and type form of §2–§6, parsed into the tree §7 shapes, with recovery per item and per statement so one mistake does not erase a file's later findings. Every production has a case in `examples/` ([warp#82](https://github.com/warp-lang/warp/pull/82)), and the truncation property is a CI step that reads the pinned corpus.
+
+Writing a parser made the corpus checkable for the first time, and it failed: two examples and the screen in [syntax.md](syntax.md) §4 separated field lists and match arms with commas, which §2, §5, and §6 do not allow ([warp#80](https://github.com/warp-lang/warp/pull/80)). That is the corpus doing its job one milestone before anyone expected it to.
+
+Two things milestone 3 deliberately leaves for later, each recorded in `warp`:
+
+- **Item-relative spans.** A parse diagnostic names the file, because an item span is an offset into the item's printed form and the printer is milestone 4. `tests/README.md` says so, so the switch is a decision rather than a silent rewrite of sixteen expected files.
+- **`E0007` chained-comparison**, the one code in the `0xxx` class still without a case: it is a rule about a parsed comparison rather than about the shape of a stream. It belongs with the checker's expression rules, and `tests/README.md` says where.
 
 #### Milestone 4 — the printer
 
@@ -173,9 +182,9 @@ The corpus cannot grow much until the parser does: eight of the eleven codes wit
 
 **Does not do:** evaluation (the next milestone), which is where contracts are actually enforced at run time rather than typed.
 
-### 3.4 After the four
+### 3.4 After the three
 
-Evaluation and `std`; `warpc`'s first module in Warp; corpus parity; `warpc` building itself. Listed here rather than defined, because each depends on what the four before it discover — in particular on the evaluator speed gate, which decides whether the bootstrap needs a backend before `warpc` is large rather than after.
+Evaluation and `std`; `warpc`'s first module in Warp; corpus parity; `warpc` building itself. Listed here rather than defined, because each depends on what the three before it discover — in particular on the evaluator speed gate, which decides whether the bootstrap needs a backend before `warpc` is large rather than after.
 
 ## 4. Planned, with no version yet
 
