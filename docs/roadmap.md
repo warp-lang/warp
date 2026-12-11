@@ -173,9 +173,9 @@ The corpus cannot grow much until the parser does: eight of the eleven codes wit
 
 **Does not do:** evaluation (the next milestone), which is where contracts are actually enforced at run time rather than typed.
 
-### 3.4 After the five
+### 3.4 After the four
 
-Evaluation and `std`; `warpc`'s first module in Warp; corpus parity; `warpc` building itself. Listed here rather than defined, because each depends on what the five before it discover — in particular on the evaluator speed gate, which decides whether the bootstrap needs a backend before `warpc` is large rather than after.
+Evaluation and `std`; `warpc`'s first module in Warp; corpus parity; `warpc` building itself. Listed here rather than defined, because each depends on what the four before it discover — in particular on the evaluator speed gate, which decides whether the bootstrap needs a backend before `warpc` is large rather than after.
 
 ## 4. Planned, with no version yet
 
