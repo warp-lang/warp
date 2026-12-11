@@ -223,13 +223,13 @@ The canonical tree of a file is its items in source order. The tree holds no sou
 | Node | Fields, in this order |
 | --- | --- |
 | `file` | `module`, `items` |
-| `fn` | `public`, `name`, `type_params`, `params`, `returns`, `effects`, `requires`, `ensures`, `body`, `doc`, `remarks` |
+| `fn` | `public`, `name`, `type_params`, `params`, `returns`, `effects`, `requires`, `ensures`, `body`, `examples`, `doc`, `remarks` |
 | `type` | `public`, `name`, `type_params`, `struct`, `variants`, `doc`, `remarks` |
 | `variant` | `name`, `fields` |
 | `field` | `name`, `ty` |
 | `error` | `public`, `name`, `fields`, `doc`, `remarks` |
 | `const` | `public`, `name`, `ty`, `value`, `doc`, `remarks` |
-| `example` | `name`, `body` |
+| `example` | `name`, `body` — an example is a part of the item above it, not an item of its own, so it has no ID |
 | `instruction` | `name`, `for`, `text` |
 | `skill` | `name`, `for`, `text` |
 | `param` | `name`, `ty` |
