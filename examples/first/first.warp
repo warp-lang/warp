@@ -1,0 +1,6 @@
+module first
+
+// The first value of a list, which a caller must know is not empty.
+fn first<'a, T>(values: &'a List<T>) -> &'a T requires values.len > 0 {
+    values[0]
+}

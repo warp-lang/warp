@@ -1,0 +1,5 @@
+module unexpected_semicolon
+
+fn main() -> Unit {
+    let x = 1;
+}

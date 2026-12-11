@@ -1,0 +1,5 @@
+module unterminated_string
+
+fn greeting() -> String {
+    "no end
+}

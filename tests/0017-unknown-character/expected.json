@@ -1,0 +1,20 @@
+{
+  "contract": "2.3.0",
+  "diagnostics": [
+    {
+      "code": "WARP-E0017",
+      "severity": "error",
+      "span": {
+        "file": "unknown_character.warp",
+        "from": 65,
+        "to": 66
+      },
+      "message": {
+        "params": {},
+        "template": "unknown-character"
+      },
+      "docs": "https://github.com/warp-lang/warp/blob/main/docs/diagnostics/WARP-E0017.md",
+      "related": []
+    }
+  ]
+}

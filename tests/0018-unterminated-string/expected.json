@@ -1,0 +1,20 @@
+{
+  "contract": "2.3.0",
+  "diagnostics": [
+    {
+      "code": "WARP-E0018",
+      "severity": "error",
+      "span": {
+        "file": "unterminated_string.warp",
+        "from": 58,
+        "to": 65
+      },
+      "message": {
+        "params": {},
+        "template": "unterminated-string"
+      },
+      "docs": "https://github.com/warp-lang/warp/blob/main/docs/diagnostics/WARP-E0018.md",
+      "related": []
+    }
+  ]
+}

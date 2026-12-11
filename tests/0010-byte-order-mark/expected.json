@@ -1,0 +1,20 @@
+{
+  "contract": "2.3.0",
+  "diagnostics": [
+    {
+      "code": "WARP-E0010",
+      "severity": "error",
+      "span": {
+        "file": "byte_order_mark.warp",
+        "from": 0,
+        "to": 3
+      },
+      "message": {
+        "params": {},
+        "template": "byte-order-mark"
+      },
+      "docs": "https://github.com/warp-lang/warp/blob/main/docs/diagnostics/WARP-E0010.md",
+      "related": []
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# The corpus is byte-exact.
+#
+# A case may be a file with a stray carriage return or no final newline, and its
+# expected offsets are offsets into the bytes committed here. A checkout that
+# rewrote line endings would change them, so `.warp` files are never converted.
+*.warp -text

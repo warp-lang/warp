@@ -1,0 +1,20 @@
+{
+  "contract": "2.3.0",
+  "diagnostics": [
+    {
+      "code": "WARP-E0002",
+      "severity": "error",
+      "span": {
+        "file": "unexpected_semicolon.warp",
+        "from": 62,
+        "to": 63
+      },
+      "message": {
+        "params": {},
+        "template": "unexpected-semicolon"
+      },
+      "docs": "https://github.com/warp-lang/warp/blob/main/docs/diagnostics/WARP-E0002.md",
+      "related": []
+    }
+  ]
+}

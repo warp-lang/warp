@@ -48,7 +48,7 @@ A milestone is a unit of "done": it states what it delivers, the exit criteria a
 
 #### Milestone 2 — the corpus
 
-**Status:** `planned`. **Repositories:** `warp` for the cases, `warpboot` for the harness.
+**Status:** `in progress` — the cases are in `warp`; the harness is in `warpboot`. **Repositories:** `warp` for the cases, `warpboot` for the harness.
 
 **Goal:** the acceptance test exists before the thing it accepts, so that "round-trips over the corpus" means something when the printer first claims it.
 

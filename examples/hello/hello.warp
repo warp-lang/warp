@@ -1,0 +1,6 @@
+module hello
+
+// Greets a name, or the world when the caller has none.
+fn greeting(name: &String) -> String {
+    "hello, {name}\n"
+}
