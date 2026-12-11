@@ -1,5 +1,5 @@
 {
-  "contract": "2.3.0",
+  "contract": "3.0.0",
   "diagnostics": [
     {
       "code": "WARP-E0005",

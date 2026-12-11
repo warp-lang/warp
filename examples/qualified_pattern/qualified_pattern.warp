@@ -1,0 +1,9 @@
+module qualified_pattern
+
+// Matches the error case `std` declares, named by the path that declares it.
+fn wrote(bytes: &Bytes) -> () effect {io} {
+    match std::stdout_write(bytes) {
+        std::IoError => ()
+        _ => ()
+    }
+}

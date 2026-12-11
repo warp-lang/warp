@@ -228,12 +228,15 @@ pattern     = "_"
             | literal
             | IDENT
             | TYPE_IDENT , ( "{" , field_pat* , "}" )?
+            | path , "::" , TYPE_IDENT , ( "{" , field_pat* , "}" )?
             | "(" , pattern , "," , pattern_list? , ")"
 field_pat   = IDENT | IDENT , ":" , pattern
 pattern_list= pattern , { "," , pattern }
 ```
 
 - A lowercase identifier binds; an uppercase one names a variant or a declared type. R5 makes the case meaningful and the grammar relies on it.
+- **An uppercase name may be qualified by the module path that declares it**, exactly as §3's `atom_ty` allows one in a type: `std::IoError` is the error case `std` declares ([stdlib.md](stdlib.md) §3). There is no `use` and no re-export, so a name declared in another module is written by its full path and nowhere else ([types.md](types.md) §10), and without the qualified alternative such a name is unwritable in a pattern — a caller could name an error case in its signature and in nothing that handles it. The bare alternative is not a shorthand of the qualified one: `IoError` names an `IoError` this module declares, and a bare name that resolves to nothing is the same check failure in a pattern as in a type.
+- **This is §3's production in a second position, not a second rule.** `atom_ty` and `pattern` are the two places the language names a case, and both accept a bare `TYPE_IDENT` and a `path :: TYPE_IDENT` in the same two forms, so an error case that can be written in a signature can be written in an arm (this is the disagreement [#99](https://github.com/warp-lang/warp/issues/99) found). The tree follows: §7's pattern `variant` carries the same path a type's `named` carries.
 - `match` is exhaustive over the members of the scrutinee's type ([decision 0002](decisions/0002-error-cases-in-the-return-type.md)); a missing member is a check failure with a fix that adds the arm.
 - If the scrutinee is a reference, the pattern matches the referent and every binding is a reference to what the pattern would otherwise move. That is the only binding mode, so there is no `ref` and no `*` in a pattern.
 
@@ -245,7 +248,7 @@ The canonical tree of a file is its items in source order. The tree holds no sou
 
 **Every key is always present.** A part the source does not have is `null`; a list with nothing in it is `[]`. No key is ever left out, so "keys in the order the table lists them" is checkable without knowing which parts a tree happens to carry.
 
-**Values.** A `boolean` is `true` or `false`; a `string` is the text with its escapes resolved and no delimiters — a doc line without its `//`, a remark or a `text` without its `//` or quotes, an example's `name` without its quotes; an `integer` is a JSON number; a list is in source order, top to bottom for doc text. A module path is an array of its segments: `module a::b` is `["a", "b"]`, and a type's or an expression's path is written the same way. A lifetime is written with its `'`, as in `"'a"`.
+**Values.** A `boolean` is `true` or `false`; a `string` is the text with its escapes resolved and no delimiters — a doc line without its `//`, a remark or a `text` without its `//` or quotes, an example's `name` without its quotes; an `integer` is a JSON number; a list is in source order, top to bottom for doc text. A module path is an array of its segments: `module a::b` is `["a", "b"]`, and a type's, an expression's, or a pattern's path is written the same way. A lifetime is written with its `'`, as in `"'a"`.
 
 | Node | `kind` | Keys after `kind`, in this order |
 | --- | --- | --- |
@@ -335,10 +338,11 @@ Every row that prints a line owns the remark at the end of it (§2.1, [decision 
 | `wild` | `"wild"` | — |
 | `lit` | `"lit"` | `value` (a literal) |
 | `bind` | `"bind"` | `name` (string) |
-| `variant` | `"variant"` | `name` (string), `fields` (`null` when the pattern names no fields, otherwise field patterns, source order) |
+| `variant` | `"variant"` | `path` (module path), `fields` (`null` when the pattern names no fields, otherwise field patterns, source order) |
 | `tuple` | `"tuple"` | `items` (patterns) |
 
 - A literal is a node of its own: `{"kind": "int", "value": 1}`, `{"kind": "float", "value": …}`, `{"kind": "string", "value": …}`, or `{"kind": "bool", "value": …}` — the four shapes a literal has in expression position. A pattern's string literal has no interpolation (§6), so its `value` is one string.
+- A pattern's `variant` carries a path, which is what a type's `named` carries and for the same reason: §6 accepts `IoError` and `std::IoError`, the array says which was written, and no reader has to know a path's length before it names the node. `IoError` is `{"kind": "variant", "path": ["IoError"], "fields": null}`, and §8 rule 11 prints either form.
 
 | Node | `kind` | Keys after `kind`, in this order |
 | --- | --- | --- |
