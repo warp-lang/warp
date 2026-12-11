@@ -75,6 +75,7 @@ type Token {
 - An integer literal is untyped until its context fixes it: `let n: U32 = 1` is a `U32`, `let n = 1` is an `Int`, and a literal outside its type's range is `WARP-E0203 literal-out-of-range`. A float literal is always `F64`.
 - Arithmetic is between values of the same type, so `Int + U32` is `WARP-E0101 type-mismatch` with a fix that inserts a cast. Overflow, and division or remainder by zero, abort.
 - `as` is the only conversion, and it is explicit: `Int` ↔ `U32` (a value out of range aborts), `Int` ↔ `F64` (round toward zero, and a value not representable is the nearest representable or an infinity as IEEE 754 defines), `U32` → `F64`. There is no `as` between types that are not numeric.
+- Bitwise `&`, `|`, `^`, `<<`, and `>>` are defined on `Int` and `U32` between two values of the same type, and `!` is the complement on those two and logical not on `Bool` ([grammar.md](grammar.md) §5). Nothing else accepts a bitwise operator.
 - Comparison `==`, `!=`, `<`, `<=`, `>`, `>=` is between values of the same type. `==` on a `String` or a `Bytes` compares contents; on a declared type it compares fields structurally; on a tuple it compares members. It never coerces (R9).
 - `String` has no `+`. Text is built with interpolation (R13).
 
