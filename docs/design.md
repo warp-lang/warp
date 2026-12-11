@@ -40,7 +40,7 @@ The bet is sharper than "syntax shaped for agents":
 
 > A model that has never seen Warp can be more effective in it after one diagnostic than it is in Python after years of exposure, because the toolchain says what is wrong, where, with what type, and the edit that fixes it — instead of a sentence and a line number.
 
-That is testable, and §7 puts it in the benchmark. If it turns out false, the syntax is a decoration and the toolchain is the product, and the design should follow the toolchain wherever it leads.
+That is testable, and §7 puts it in the benchmark. If it turns out false, the syntax is a decoration and the toolchain is the product, and the design should follow the toolchain wherever it leads. The rules that follow from this are in [syntax.md](syntax.md).
 
 ## 4. The guarantees
 
