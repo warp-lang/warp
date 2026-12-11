@@ -54,6 +54,7 @@ Every code in use, with the one condition that produces it, the template whose n
 | `E0014` | `duplicate-module` | Two files derive one module path | none | [files](files.md) §2 |
 | `E0015` | `unknown-manifest-key` | `warp.toml` has a key that is not `name` | remove the key | [files](files.md) §3 |
 | `E0016` | `missing-module-declaration` | A file is empty or has no `module` item | none (file-level) | [files](files.md) §5 |
+| `E0018` | `unterminated-string` | A string literal reaches the end of its line without a closing quote; carries the offset of the opening quote | none | [grammar](grammar.md) §1 |
 | `E0017` | `unknown-character` | A character that is not part of Warp: not punctuation the grammar accepts, and not a control character (`E0012`'s problem) | none | [grammar](grammar.md) §1 |
 | `E0101` | `type-mismatch` | An expression's type is not the type its position requires; carries `types.expected` and `types.found` | insert a cast, where the two types are numeric or the difference is a literal's type | [types](types.md) §7, §9 |
 | `E0132` | `effect-not-declared` | A body calls a function whose effects are not a subset of its own; carries `effect` and `callee` | add the effect to the signature | [model](model.md) §9 |
