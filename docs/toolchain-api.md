@@ -126,7 +126,6 @@ Every request carries the revision the client last saw. Two clients at the same 
     "template": "effect-not-declared",
     "params": { "effect": "io", "callee": "w1:9f2m1xqke7v0cdtp8rz5n3bau" }
   },
-  "types": { "expected": "fn(Bytes) -> Header", "found": "fn(Bytes) -> Header !io" },
   "fix": [
     {
       "title": "Declare the `io` effect",
@@ -143,6 +142,7 @@ Rules:
 - **Codes are stable and append-only.** `WARP-<W|E|N><four digits>`: warning, error, note. Retiring a code is allowed; reusing one for a different problem is not. Changing what a code means or when it fires is a breaking change to this contract.
 - **One template per code, parameters not prose.** The human sentence is rendered from the template by the toolchain, so the same mistake always produces the same sentence and tests can compare objects instead of strings.
 - **The span is exact** and given in item-relative offsets into the printed form, so it can be pointed at in an editor or a review comment.
+- **`types` appears only when the diagnosis is about types** — a mismatch, an unknown name, the wrong number of arguments. An effect error names the effect in `message.params` and carries no `types`, because an effect is not part of a type and a type's one rendering never contains one ([model.md](model.md) §9, [types.md](types.md) §9).
 - **`fix` is machine-applicable.** Applying every edit in a fix, against the revision the diagnostic was reported on, produces a tree for which that diagnostic no longer fires. A fix that cannot be guaranteed is not offered.
 - **`severity: "error"` blocks.** `warning` does not, and `note` never appears alone.
 - **`related`** carries the other locations a reviewer needs (the callee, the declaration, the earlier definition), each with the same span shape.
