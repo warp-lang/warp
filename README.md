@@ -60,7 +60,7 @@ Warp is in the design stage. The next milestones are:
 2. A baseline task set for measuring agent performance.
 3. A prototype of the canonical syntax tree.
 
-The reasoning behind these goals and milestones, what the first version keeps, and the questions still open are in [docs/design.md](docs/design.md).
+The reasoning behind these goals and milestones, what the first version keeps, and the questions still open are in [docs/design.md](docs/design.md). The interface agents edit, check, and review through is [docs/toolchain-api.md](docs/toolchain-api.md).
 
 ## Contributing
 

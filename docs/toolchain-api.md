@@ -1,0 +1,200 @@
+# Toolchain API contract
+
+**Status:** draft for review. `contract: 1`.
+
+This is the interface between agents and the Warp toolchain. [The design](design.md) explains why it exists; this document says exactly what crosses it. `warpc` is written to satisfy this contract, and a client can be written against it before `warpc` exists. Where implementation and contract disagree, the contract wins until it is amended.
+
+Nothing here depends on the grammar. The parts that do — the replacement language of §4 and the tree serialization of §5 — are named as open in §11.
+
+## 1. Terms
+
+- **Item** — a function, type, module member, or constant. The unit of identity, editing, checking, and review.
+- **Tree** — the canonical syntax tree of one item.
+- **Digest** — `sha256:` plus the SHA-256 of an item's or a revision's canonical serialization. Identifies a tree without comparing it.
+- **Revision** — the digest of the whole state a client last saw.
+- **Patch** — a list of structural edits against a revision.
+- **Change** — one accepted patch, with its metadata.
+
+## 2. Item identity
+
+Every item has an ID, an opaque string of the form `w1:` followed by 26 lowercase base32 characters. Clients must not parse it, sort by it, or derive meaning from it; §9 Q2 decides how it is produced, and the contract is written so that decision does not reach clients.
+
+Rules:
+
+- An item's ID does not change when its body, signature, or name changes.
+- An ID is never reused for a different item, even after the original is deleted.
+- Deleting an item retires its ID. Re-creating the code produces a new ID; reverting the deletion restores the old one.
+- Every reference in every object below is by ID. Names appear only as display text.
+- An ID that no longer exists is an error the client must handle, not a warning to ignore.
+
+## 3. Revisions and concurrent edits
+
+Every request carries the revision the client last saw. Two clients at the same revision may both submit; the toolchain resolves them structurally:
+
+- Patches that touch **disjoint items** are merged. A rebased patch is applied to the new revision and the client receives the revision it produced.
+- Patches that touch **the same item** are rejected for the later one, with the IDs that conflicted and the two patches, so the client can re-read and retry rather than guess.
+- An edit may carry an **expectation**: the digest the target item had when the edit was computed. If the item has changed since, the edit is rejected even if the surrounding tree still parses. This is what prevents the "applied three lines off" failure.
+- Application is all-or-nothing. A partially applied patch never reaches a revision.
+- A patch is idempotent under the same `request_id`: a resent patch returns the same result and applies nothing twice.
+
+## 4. Editing
+
+```json
+{
+  "op": "patch",
+  "contract": 1,
+  "request_id": "a3f1c2d0",
+  "revision": "sha256:1f0e...",
+  "edits": [
+    {
+      "item": "w1:7k3q9r2mx8tb0c4vdh5n6s1pa",
+      "expect": "sha256:9b2c...",
+      "replace": "body",
+      "with": { "...": "subtree" }
+    },
+    {
+      "item": "w1:7k3q9r2mx8tb0c4vdh5n6s1pa",
+      "replace": "examples",
+      "append": [{ "...": "subtree" }]
+    },
+    {
+      "new": { "kind": "function", "name": "parse_header", "...": "..." },
+      "in": "w1:0m2n8xjq4b7cy5raz3dk6pewu"
+    }
+  ]
+}
+```
+
+- `replace` names one part of an item: `signature`, `body`, `docs`, `examples`, or `item` for the whole thing. Nothing else is replaceable.
+- There is **no text edit operation**. The printer's output is not an input. A client holding text converts it to a tree first, with `op: "parse"`, and is told where the conversion was not exact.
+- Response: the new revision, the digest each edit produced, and — if any edit was rejected — the per-edit rejection with a code and the current state of the items involved.
+
+## 5. Checking
+
+```json
+{
+  "op": "check",
+  "contract": 1,
+  "revision": "sha256:1f0e...",
+  "only": ["w1:7k3q9r2mx8tb0c4vdh5n6s1pa"]
+}
+```
+
+```json
+{
+  "contract": 1,
+  "revision": "sha256:1f0e...",
+  "status": "errors",
+  "diagnostics": [ "... §6 ..." ],
+  "checked": 4,
+  "cached": 3,
+  "incomplete": [{ "item": "w1:55cd...", "because": "w1:7k3q..." }]
+}
+```
+
+- `status` is `ok`, `errors`, or `incomplete`. `incomplete` means an item could not be checked because something it depends on failed; `because` names it. An agent must not read `incomplete` as passing.
+- `only` narrows the request but never to a lie: an item whose dependencies changed is rechecked regardless.
+- Cache keys are the item's own digest plus the digests of the interfaces it depends on. Two clients at the same revision get the same answer, from cache or not.
+
+## 6. Diagnostics
+
+```json
+{
+  "code": "WARP-E0132",
+  "severity": "error",
+  "item": "w1:7k3q9r2mx8tb0c4vdh5n6s1pa",
+  "span": { "item": "w1:7k3q9r2mx8tb0c4vdh5n6s1pa", "from": 118, "to": 131 },
+  "message": {
+    "template": "effect-not-declared",
+    "params": { "effect": "io", "callee": "w1:9f2m1xqke7v0cdtp8rz5n3bau" }
+  },
+  "types": { "expected": "fn(Bytes) -> Header", "found": "fn(Bytes) -> Header !io" },
+  "fix": [
+    {
+      "title": "Declare the `io` effect",
+      "edits": [ { "item": "w1:7k3q...", "replace": "signature", "with": { "...": "subtree" } } ]
+    }
+  ],
+  "docs": "https://github.com/warp-lang/warp/blob/main/docs/diagnostics/WARP-E0132.md",
+  "related": []
+}
+```
+
+Rules:
+
+- **Codes are stable and append-only.** `WARP-<W|E|N><four digits>`: warning, error, note. Retiring a code is allowed; reusing one for a different problem is not. Changing what a code means or when it fires is a breaking change to this contract.
+- **One template per code, parameters not prose.** The human sentence is rendered from the template by the toolchain, so the same mistake always produces the same sentence and tests can compare objects instead of strings.
+- **The span is exact** and given in item-relative offsets into the printed form, so it can be pointed at in an editor or a review comment.
+- **`fix` is machine-applicable.** Applying every edit in a fix, against the revision the diagnostic was reported on, produces a tree for which that diagnostic no longer fires. A fix that cannot be guaranteed is not offered.
+- **`severity: "error"` blocks.** `warning` does not, and `note` never appears alone.
+- **`related`** carries the other locations a reviewer needs (the callee, the declaration, the earlier definition), each with the same span shape.
+
+## 7. The semantic change summary
+
+This is what a reviewer reads. It is generated from the tree diff and the diagnostics, never hand-written.
+
+```json
+{
+  "contract": 1,
+  "from": "sha256:1f0e...",
+  "to": "sha256:44a1...",
+  "items": [
+    {
+      "item": "w1:7k3q9r2mx8tb0c4vdh5n6s1pa",
+      "kind": "function",
+      "name": "parse_header",
+      "change": "modified",
+      "signature": { "effects": { "added": ["io"] }, "params": { "added": 0, "changed": 0 } },
+      "contracts": { "preconditions": { "added": 1, "removed": 0 }, "errors": { "added": 1 } },
+      "examples": { "added": 2, "changed": 0, "removed": 0 },
+      "body": "changed"
+    },
+    { "item": "w1:2aax0k3j...", "kind": "function", "name": "write_header", "change": "added" }
+  ],
+  "dependents_affected": ["w1:55cd9z1h..."],
+  "summary": "`parse_header` now performs `io`; one precondition and one error case added; two examples added. One dependent rechecked."
+}
+```
+
+- `summary` is one generated sentence, and it is the first thing shown.
+- `body` reports `changed`, `unchanged`, or `moved`; it never contains a text diff. A reviewer who wants text can ask the toolchain to print both revisions.
+- `dependents_affected` lists items whose checks changed because of this change, which is the question a reviewer actually asks about blast radius.
+
+## 8. Change records
+
+Every accepted patch produces a record, returned with the new revision:
+
+```json
+{
+  "change": "c:8f2a1c",
+  "author": { "kind": "agent", "id": "agent:capy/warp-1", "model": "..." },
+  "task": "OLI-12",
+  "parent": "c:7d0b93",
+  "revision": "sha256:44a1...",
+  "checks": { "status": "ok", "diagnostics": 0, "cached": 12 },
+  "committed": false
+}
+```
+
+Traceability lives here, not in the language: the commit message references the change ID, and the toolchain keeps the record. `committed` records whether a revision reached the repository, so an uncommitted passing revision can never be mistaken for a landed one.
+
+## 9. Transports
+
+- **`warpc check --json [path]`** — one-shot, for CI and for agents that spawn a process per step. Writes one JSON object per line: diagnostics as they are produced, then the status object.
+- **`warpc serve`** — long-lived, JSON-RPC 2.0 over stdio. Same objects. Adds `subscribe` (stream diagnostics per item as they are produced), `revision` notification on accepted patches from any client, and `summary(from, to)`.
+- Exit codes from the CLI: `0` ok, `1` diagnostics, `2` usage or contract mismatch, `3` incomplete.
+- The CLI is a subset of `serve`: every CLI answer must be reproducible through `serve` with the same revision.
+
+## 10. Stability
+
+- `contract` is an integer, incremented only for breaking changes: a removed or retyped field, a changed meaning of a code, a changed span convention.
+- Additions are not breaking and do not change the number. Clients must ignore unknown fields and unknown diagnostic codes rather than fail on them.
+- A client sends `contract` with every request and fails loudly on mismatch. The toolchain refuses a request whose `contract` it does not speak rather than guessing.
+- The grammar is versioned separately from this contract (design Q5), so syntax churn does not renumber the contract.
+
+## 11. Not yet specified
+
+- **The replacement language of §4** — how `with` and `append` encode a subtree. Depends on the grammar, and on deciding whether the wire format is JSON or CBOR (§5 of the design's open questions touches the same choice).
+- **Tree serialization on the wire** — JSON for readability now, with a canonical byte encoding defined before anything hashes a tree the clients did not produce.
+- **Sharing a cache between machines**, as opposed to between processes on one machine. The cache key is specified so this becomes a transport problem, not a design one.
+- **The behavior of `serve` when two clients disagree about `contract`**, beyond refusing the older one.
