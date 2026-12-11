@@ -21,7 +21,7 @@ A feature moves left to right and never back. If it needs to move back, it was t
 
 `VERSION` reads `0.1.0`, and `0.1.0` is **specified and shipped nowhere**. The whole of the current specification is one version, because it arrived at once and nothing implements it yet: the grammar, the type system, the execution model, identity, the corpus format, the standard surface, and the diagnostic catalog.
 
-The contract is at `2.0.1` and cut against language `0.1.0` ([versions.md](versions.md) §4). It is a published interface even though no implementation ships it.
+The contract is at `2.1.0` and cut against language `0.1.0` ([versions.md](versions.md) §4). It is a published interface even though no implementation ships it.
 
 ## 3. Getting 0.1.0 shipped
 
