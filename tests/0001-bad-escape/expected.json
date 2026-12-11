@@ -1,0 +1,20 @@
+{
+  "contract": "2.3.0",
+  "diagnostics": [
+    {
+      "code": "WARP-E0001",
+      "severity": "error",
+      "span": {
+        "file": "bad_escape.warp",
+        "from": 51,
+        "to": 52
+      },
+      "message": {
+        "params": {},
+        "template": "bad-escape"
+      },
+      "docs": "https://github.com/warp-lang/warp/blob/main/docs/diagnostics/WARP-E0001.md",
+      "related": []
+    }
+  ]
+}

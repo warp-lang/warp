@@ -1,0 +1,31 @@
+module shape
+
+type Point {
+    x: Int
+    y: Int
+}
+
+type Shape {
+    Dot { at: Point }
+    Line { from: Point, to: Point }
+}
+
+// The area a shape covers: one cell for a dot, a rectangle for a line.
+fn area(shape: &Shape) -> Int {
+    match shape {
+        Dot { at } => 1,
+        Line { from, to } => (to.x - from.x) * (to.y - from.y),
+    }
+}
+
+fn quadrant(point: Point) -> String {
+    if point.x >= 0 && point.y >= 0 {
+        "first"
+    } else if point.x < 0 && point.y >= 0 {
+        "second"
+    } else if point.x < 0 {
+        "third"
+    } else {
+        "fourth"
+    }
+}

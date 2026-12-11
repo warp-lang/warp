@@ -1,0 +1,28 @@
+module header
+
+type Header {
+    magic: U32
+    len: U32
+}
+
+error BadMagic {
+    got: U32
+}
+
+const magic_number: U32 = 0x5741
+
+// Accepts a header only when its magic number is the one this format uses.
+pub fn check(header: Header) -> Header | BadMagic {
+    if header.magic != magic_number {
+        return error BadMagic { got: header.magic }
+    }
+    header
+}
+
+example "rejects a header with the wrong magic number" {
+    let header = Header { magic: 0x0000, len: 0 }
+    match check(header) {
+        BadMagic { got } => std::assert(got == 0),
+        Header { magic, len } => std::panic("accepted a header with the wrong magic number"),
+    }
+}

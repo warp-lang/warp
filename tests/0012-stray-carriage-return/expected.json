@@ -1,0 +1,20 @@
+{
+  "contract": "2.3.0",
+  "diagnostics": [
+    {
+      "code": "WARP-E0012",
+      "severity": "error",
+      "span": {
+        "file": "stray_carriage_return.warp",
+        "from": 66,
+        "to": 67
+      },
+      "message": {
+        "params": {},
+        "template": "invalid-character"
+      },
+      "docs": "https://github.com/warp-lang/warp/blob/main/docs/diagnostics/WARP-E0012.md",
+      "related": []
+    }
+  ]
+}

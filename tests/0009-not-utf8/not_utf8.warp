@@ -1,0 +1,5 @@
+module not_utf8
+
+fn main() -> Unit {
+    let x = ÿ
+}

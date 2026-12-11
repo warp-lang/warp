@@ -1,0 +1,14 @@
+module evidence
+
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+example "doubles zero and a whole number" {
+    std::assert(double(0) == 0)
+    std::assert(double(2) == 4)
+}
+
+skill read_before_editing for [double] {
+    "Prefer changing a caller over changing the body of double; the example above is the contract."
+}
