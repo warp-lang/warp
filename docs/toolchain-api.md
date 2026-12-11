@@ -8,7 +8,7 @@ Nothing here depends on the grammar. The parts that do — the replacement langu
 
 ## 1. Terms
 
-- **Item** — a function, type, module member, or constant. The unit of identity, editing, checking, and review.
+- **Item** — a function, type, module member, constant, instruction block, or skill. The unit of identity, editing, checking, and review.
 - **Tree** — the canonical syntax tree of one item.
 - **Digest** — `sha256:` plus the SHA-256 of an item's or a revision's canonical serialization. Identifies a tree without comparing it.
 - **Revision** — the digest of the whole state a client last saw.
@@ -26,6 +26,24 @@ Rules:
 - Deleting an item retires its ID. Re-creating the code produces a new ID; reverting the deletion restores the old one.
 - Every reference in every object below is by ID. Names appear only as display text.
 - An ID that no longer exists is an error the client must handle, not a warning to ignore.
+
+## 2.1 Instruction items
+
+An instruction block and a skill are items. They have IDs, they are patched in §4, they appear in the summary in §7, and they are checked.
+
+```json
+{
+  "item": "w1:3x9m4kcq7v0cdtp8rz5n3bau2",
+  "kind": "instruction",
+  "scope": { "module": "w1:0m2n8xjq4b7cy5raz3dk6pewu", "items": ["w1:7k3q9r2mx8tb0c4vdh5n6s1pa"] },
+  "text": "Never pass untrusted bytes to `parse_header`; call `validate` first.",
+  "references": ["w1:7k3q9r2mx8tb0c4vdh5n6s1pa", "w1:9f2m1xqke7v0cdtp8rz5n3bau"]
+}
+```
+
+- An instruction's `text` is prose, because prose is what reaches a model. Everything around it is not: the scope is a set of item IDs, and every item the text refers to is declared in `references`.
+- A reference that no longer resolves is `WARP-E0412 unresolved-instruction-reference`, with a fix when the referent can be identified — a rename or a move, from the change record. A skill naming a toolchain command or flag that does not exist fails the same way.
+- Instruction and skill items are not exempt from anything: they are edited by patch, they are summarised, and a change to them is visible to review.
 
 ## 3. Revisions and concurrent edits
 
@@ -159,6 +177,7 @@ This is what a reviewer reads. It is generated from the tree diff and the diagno
 - `summary` is one generated sentence, and it is the first thing shown.
 - `body` reports `changed`, `unchanged`, or `moved`; it never contains a text diff. A reviewer who wants text can ask the toolchain to print both revisions.
 - `dependents_affected` lists items whose checks changed because of this change, which is the question a reviewer actually asks about blast radius.
+- Instruction and skill items appear as entries of their own, with `"kind": "instruction"` or `"kind": "skill"` and the new text quoted in the summary rather than diffed. Instructions are input to agents, so a change to one is named in the generated sentence and never left to be found.
 
 ## 8. Change records
 
