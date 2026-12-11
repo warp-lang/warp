@@ -30,7 +30,7 @@ w1:kb4m2nq7v3x0t8z5r1y6p9cwsd
   warp-item-1 \n <kind> \n <module> \n <birth name> \n <birth ordinal>
   ```
 
-  where `kind` is `function`, `type`, `error`, `constant`, `example`, `instruction`, or `skill`; `module` is the item's module path at birth; `birth name` is its name at birth; and `birth ordinal` is the smallest non-negative integer for which no record already exists for that kind, module, and name.
+  where `kind` is `function`, `type`, `error`, `constant`, `instruction`, or `skill` — the item kinds of the contract's §1, because an `example` is a part of the item above it and has no ID of its own; `module` is the item's module path at birth; `birth name` is its name at birth; and `birth ordinal` is the smallest non-negative integer for which no record already exists for that kind, module, and name.
 - The ID therefore depends only on the identity an item was born with, never on its current name, module, or content. A body edit cannot change it, and neither can a rename.
 - Two items cannot collide without a SHA-256 collision; two items of the same kind and name in the same module differ by ordinal, which is how re-creating deleted code produces a new ID (contract §2).
 
