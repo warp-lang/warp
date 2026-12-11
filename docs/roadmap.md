@@ -117,6 +117,32 @@ A milestone is a unit of "done": it states what it delivers, the exit criteria a
 
 **Does not do:** a `fmt` command on the CLI (the contract has no such operation, and adding one is a contract change before it is a need), or text edits of any kind; patches are structural, and [decision 0005](decisions/0005-a-span-names-an-item-or-a-file.md) is about the shape a span takes rather than an editing surface.
 
+#### Milestone 5 — identity, patches, and the merge check
+
+**Status:** `planned`. **Repository:** `warpboot`.
+
+**Goal:** the two guarantees that do not exist in any other language, and the CI check that stops the merge button from undoing one of them. This is the milestone the design's claim rests on: a change is a patch against the tree, an item has an identity that survives a rename, and two agents editing different items never conflict.
+
+**Delivers**
+
+- **Canonical serialization** of the tree ([grammar.md](grammar.md) §7), so two implementations hash the same bytes.
+- **`w1:` IDs and their record files** in `ids/`, one per item ([identity.md](identity.md) §3), with registration on an accepted patch.
+- **The `patch` operation** of the contract's §4: per-edit expectations, all-or-nothing application, idempotence under `request_id`, and per-edit rejections that name the items that conflicted.
+- **Revisions**: the merkle root over modules and item digests ([identity.md](identity.md) §6).
+- **`warpboot merge-check`**, and the CI job that runs it on every pull request: derive both sides structurally, apply them to the merge base, print, and compare with the text the merge produced ([decision 0004](decisions/0004-merges-are-verified-not-performed.md)).
+
+**Exit criteria**
+
+- **Delete the workspace and clone**: every ID is exactly what it was, asserted by a test that copies a corpus case, deletes the copy, and re-derives.
+- **Rename in one branch, edit in another**: the merge keeps one ID and the record file shows the rename.
+- **Two edits to one item**: `git merge` accepts the text and `merge-check` fails it, naming the item — the test that proves decision 0004 does what it says.
+- **A resent patch** applies nothing twice and returns the same revision.
+- **A rename and a move inside a file** leave the revision unchanged.
+
+**Depends on:** milestone 4 — the comparison is between printed forms.
+
+**Does not do:** checking, evaluation, or the change summary of the contract's §7 (which needs the checker's diagnostics to describe what changed).
+
 ### 3.4 After the five
 
 Evaluation and `std`; `warpc`'s first module in Warp; corpus parity; `warpc` building itself. Listed here rather than defined, because each depends on what the five before it discover — in particular on the evaluator speed gate, which decides whether the bootstrap needs a backend before `warpc` is large rather than after.
