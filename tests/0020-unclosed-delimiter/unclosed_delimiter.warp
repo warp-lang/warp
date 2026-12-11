@@ -1,0 +1,4 @@
+module unclosed_delimiter
+
+fn main() -> Unit {
+    let x = 1

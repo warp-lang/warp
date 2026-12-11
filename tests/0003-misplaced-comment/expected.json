@@ -1,0 +1,20 @@
+{
+  "contract": "2.3.0",
+  "diagnostics": [
+    {
+      "code": "WARP-E0003",
+      "severity": "error",
+      "span": {
+        "file": "misplaced_comment.warp",
+        "from": 50,
+        "to": 96
+      },
+      "message": {
+        "params": {},
+        "template": "misplaced-comment"
+      },
+      "docs": "https://github.com/warp-lang/warp/blob/main/docs/diagnostics/WARP-E0003.md",
+      "related": []
+    }
+  ]
+}

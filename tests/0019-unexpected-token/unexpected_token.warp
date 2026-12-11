@@ -1,0 +1,5 @@
+module unexpected_token
+
+fn main() -> Unit {
+    let = 1
+}

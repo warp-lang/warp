@@ -1,0 +1,30 @@
+module forms
+
+error NotFound
+
+type Cache<K, V> {
+    entries: Map<K, V>
+}
+
+// Reads a whole file; the runtime owns the file system.
+primitive fn read_file(path: &String) -> Bytes | NotFound effect {io}
+
+// Applies a transformation to a value.
+fn apply<A>(f: fn(A) -> A, value: A) -> A {
+    f(value)
+}
+
+// Adds every value of a cache to a list, through an exclusive borrow.
+fn collect<'a, K, V>(cache: &'a Cache<K, V>, into: &'a mut List<V>) -> () {
+    for value in cache.entries {
+        *into = into
+    }
+}
+
+instruction read_before_writing {
+    "Read a file before overwriting it: a write is not atomic."
+}
+
+skill check_the_path for [read_file] {
+    "Pass a path relative to the package, never an absolute one."
+}

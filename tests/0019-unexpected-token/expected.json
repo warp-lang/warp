@@ -1,0 +1,23 @@
+{
+  "contract": "2.3.0",
+  "diagnostics": [
+    {
+      "code": "WARP-E0019",
+      "severity": "error",
+      "span": {
+        "file": "unexpected_token.warp",
+        "from": 53,
+        "to": 54
+      },
+      "message": {
+        "params": {
+          "allowed": "a name",
+          "found": "="
+        },
+        "template": "unexpected-token"
+      },
+      "docs": "https://github.com/warp-lang/warp/blob/main/docs/diagnostics/WARP-E0019.md",
+      "related": []
+    }
+  ]
+}

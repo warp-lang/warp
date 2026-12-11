@@ -1,0 +1,3 @@
+module missing_body
+
+fn main() -> Unit

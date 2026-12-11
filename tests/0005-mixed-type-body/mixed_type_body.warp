@@ -1,0 +1,6 @@
+module mixed_type_body
+
+type Broken {
+    a: Int
+    Variant
+}

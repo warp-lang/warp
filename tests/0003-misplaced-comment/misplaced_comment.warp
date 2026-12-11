@@ -1,0 +1,6 @@
+module misplaced_comment
+
+fn main() -> Unit {
+    // This line governs no item and ends no line.
+    ()
+}

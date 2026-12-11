@@ -1,0 +1,20 @@
+{
+  "contract": "2.3.0",
+  "diagnostics": [
+    {
+      "code": "WARP-E0005",
+      "severity": "error",
+      "span": {
+        "file": "mixed_type_body.warp",
+        "from": 36,
+        "to": 62
+      },
+      "message": {
+        "params": {},
+        "template": "mixed-type-body"
+      },
+      "docs": "https://github.com/warp-lang/warp/blob/main/docs/diagnostics/WARP-E0005.md",
+      "related": []
+    }
+  ]
+}
