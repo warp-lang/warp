@@ -18,7 +18,7 @@ The consequence is the one that matters: **one tree has exactly one byte represe
 
 - A file's **module path** is its path from the package root without the `.warp` extension, with `/` between segments: `lexer/scan.warp` is `lexer::scan`. There is no `src` directory convention and no other root.
 - Every file's first item is `module <path>`, and it must equal the derived path. A mismatch is `WARP-E0303 module-path-mismatch`, with a fix that rewrites the declaration.
-- A segment of the path is a lower-case identifier ([types.md](types.md) §10), so a file named `Lexer.warp` or `my-file.warp` is `WARP-E0013 bad-file-name`, with a fix that renames the file. A rename is the only fix the toolchain cannot apply as a patch, and it is reported rather than performed.
+- A segment of the path is a lower-case identifier ([types.md](types.md) §10), so a file named `Lexer.warp` or `my-file.warp` is `WARP-E0013 bad-file-name`, with a fix that renames the file. A **file's** rename is the one repair the toolchain cannot apply as a patch — a patch addresses items, and a file's name is not an item's ([contract](toolchain-api.md) §4) — so it is reported rather than performed; an item's rename is a patch.
 - A package may not declare `module std`: that module belongs to the toolchain ([stdlib.md](stdlib.md)).
 - Two files that would derive the same module path — `a/b.warp` and `a::b` spelled any other way — are `WARP-E0014 duplicate-module`.
 

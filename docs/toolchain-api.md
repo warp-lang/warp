@@ -76,6 +76,16 @@ Every request carries the revision the client last saw. Two clients at the same 
       "append": [{ "...": "subtree" }]
     },
     {
+      "item": "w1:2aax0k3jv7b1c4tp8rz5n3bau",
+      "expect": "sha256:6d1e...",
+      "rename": "parse_request_header"
+    },
+    {
+      "item": "w1:9f2m1xqke7v0cdtp8rz5n3bau",
+      "expect": "sha256:0c47...",
+      "delete": null
+    },
+    {
       "new": { "kind": "function", "name": "parse_header", "...": "..." },
       "in": "w1:0m2n8xjq4b7cy5raz3dk6pewu"
     }
@@ -86,8 +96,13 @@ Every request carries the revision the client last saw. Two clients at the same 
 - `replace` names one part of an item: `signature`, `body`, `docs`, `examples`, or `item` for the whole thing. Nothing else is replaceable.
 - **A subtree is a canonical node** ([decision 0007](decisions/0007-a-patch-carries-canonical-subtrees.md)): the object [grammar.md](grammar.md) §7 lists, its keys in §7's order, read as JSON — the same bytes whose hash is the digest an edit expects, so a client can compute it without a second encoding. `signature` is the item's interface keys for its kind, `body` is the node that holds its body, `docs` is an array of strings, and `examples` is an array of example objects. `append` adds to the end of `examples` and to nothing else, and a part an item does not have — `body` on a `primitive` — is not replaceable.
 - **An unknown key in a subtree is refused, not ignored.** §10 lets a client ignore fields it does not know in a response, where the toolchain may be newer; a request is the other direction, and applying a node while dropping what it did not understand would apply a patch the client did not write.
+- **`rename` carries the new name and nothing else** ([decision 0010](decisions/0010-a-rename-and-a-deletion-are-edits-of-their-own.md)), and it is the one edit whose shape is the same for every kind: its operand is a JSON string, because that is the value [grammar.md](grammar.md) §7 gives the `name` key of every item node, so a name is spelled one way whether it stands in a subtree or in a rename. It sends no subtree because the name is the only key it changes, and sending a whole signature would make a client restate an interface that is not changing, while leaving the toolchain to infer from which part was sent whether a new name is a rename or a re-creation. The keys stand in the order §7 gives the node that carries the name: the item and its `expect` stand where `public` stands, before it.
+- **`rename` rewrites the record and nothing else.** A name is not the item's code: accepting a `rename` rewrites `name` in the item's record ([identity.md](identity.md) §3), which no other edit does, and the item keeps its ID (§2).
+- **`delete` carries no operand, and writes `null`.** `null` is how [decision 0008](decisions/0008-a-node-names-its-kind.md) writes a part that is not there, and every edit here is an object whose operand key is present; a `true` flag would be a value with one legal setting. Accepting a `delete` removes the item from its module and sets `retired` in its record ([identity.md](identity.md) §4): the record stays, so the ID is spent: §2 forbids giving it to a different item, and the record is what says so.
+- **A `delete` is refused where the item is still referenced.** `WARP-E0507 item-still-referenced` fires when another item in the package resolves a reference to it — from a body, a signature, an `example`, or an instruction's or a skill's `for` — and the rejection carries those items in `related`, in §6's shape, so a client can see what has to change first. The reference set is the state the patch produces, not the state it started from: a patch that deletes a caller and its callee together is one change, and refusing it would demand an intermediate revision that does not check.
+- **A `rename` is refused where the name is taken.** `WARP-E0505 name-in-use` is the code `new` already gets for one condition, and one condition is one code whichever edit produced it.
 - There is **no text edit operation**. The printer's output is not an input. A client holding text converts it to a tree first, with `op: "parse"`, and is told where the conversion was not exact.
-- Response: the new revision, the digest each edit produced, and — if any edit was rejected — one rejection per edit, with a code from the `5xxx` class ([diagnostics.md](diagnostics.md) §3), the edit it came from, and `current`: the item as it is now, in canonical form, so a client can retry without re-reading.
+- Response: the new revision, the digest each edit produced (a `delete` produces none: there is no tree after it), and — if any edit was rejected — one rejection per edit, with a code from the `5xxx` class ([diagnostics.md](diagnostics.md) §3), the edit it came from, and `current`: the item as it is now, in canonical form, so a client can retry without re-reading.
 - **A rejected patch changes nothing.** No edit is applied, no record is registered, and the revision is the one the request carried. A patch resent under the same `request_id` returns the first response and applies nothing a second time.
 
 ## 5. Checking
@@ -172,15 +187,17 @@ This is what a reviewer reads. It is generated from the tree diff and the diagno
       "examples": { "added": 2, "changed": 0, "removed": 0 },
       "body": "changed"
     },
-    { "item": "w1:2aax0k3j...", "kind": "function", "name": "write_header", "change": "added" }
+    { "item": "w1:2aax0k3j...", "kind": "function", "name": "write_header", "change": "added" },
+    { "item": "w1:9f2m1xqke7v0cdtp8rz5n3bau", "kind": "function", "name": "validate_header", "change": "renamed", "was": "check_header" }
   ],
   "dependents_affected": ["w1:55cd9z1h..."],
-  "summary": "`parse_header` now performs `io`; one precondition and one error case added; two examples added. One dependent rechecked."
+  "summary": "`parse_header` now performs `io`; one precondition and one error case added; two examples added; `check_header` renamed to `validate_header`. One dependent rechecked."
 }
 ```
 
 - `summary` is one generated sentence, and it is the first thing shown.
 - `body` reports `changed`, `unchanged`, or `moved`; it never contains a text diff. A reviewer who wants text can ask the toolchain to print both revisions.
+- `change` is `added`, `modified`, `renamed`, or `removed`. A `renamed` entry carries `was`, the name the item had in `from`, and no part counts, because a rename changes none. A `removed` entry carries only the item's ID, kind, and name, because there is no tree left to compare. A rename is never reported as a removal and an addition, and a deletion is never reported as a rewrite: that difference is what the ID is for ([decision 0010](decisions/0010-a-rename-and-a-deletion-are-edits-of-their-own.md)), and a reviewer reading the summary must not have to reconstruct it from two entries.
 - `dependents_affected` lists items whose checks changed because of this change, which is the question a reviewer actually asks about blast radius.
 - Instruction and skill items appear as entries of their own, with `"kind": "instruction"` or `"kind": "skill"` and the new text quoted in the summary rather than diffed. Instructions are input to agents, so a change to one is named in the generated sentence and never left to be found.
 
