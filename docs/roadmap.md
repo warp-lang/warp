@@ -25,21 +25,52 @@ The contract is at `2.3.0` and cut against language `0.1.0` ([versions.md](versi
 
 ## 3. Getting 0.1.0 shipped
 
-Implementation progress is tracked here rather than as version numbers, because the language version moves only when the specification moves, and these milestones mostly do not move it.
+A milestone is a unit of "done": it states what it delivers, the exit criteria a CI run can check, what it depends on, and what it deliberately does not do. It is done when its exit criteria pass on `main`. The first two were completed without criteria, which is why every one after them now has them.
 
-| Milestone | Repository | Delivers | Status |
+### 3.1 Done
+
+| Milestone | Repository | Delivered |
+| --- | --- | --- |
+| 0 | `warpboot` | CLI, `serve` transport, the version handshake, `SPEC.lock`, CI |
+| 1 | `warpboot` | The lexer: tokens, `E0001`, `E0002`, `E0017`, `E0018`, wired into `check` |
+
+### 3.2 The next five
+
+| Milestone | Repository | Delivers | Depends on |
 | --- | --- | --- | --- |
-| M0 | `warpboot` | CLI, `contract` handshake, `serve` framing over stdio, `SPEC.lock`, CI | `planned` |
-| M1 | `warpboot` | Lexer and parser over [grammar.md](grammar.md), syntax diagnostics from [diagnostics.md](diagnostics.md) §3 | `planned` |
-| M2 | `warpboot` | Printer, and `parse(print(t)) == t` over the corpus | `planned` |
-| M3 | `warpboot` | Canonical tree, `w1:` IDs and their records, `patch`, revision ([identity.md](identity.md)) | `planned` |
-| M4 | `warpboot` | Checking: names, types, effects, contracts, examples; every code with its fix | `planned` |
-| M5 | `warpboot` | Evaluation, `example` blocks running, `std` implemented | `planned` |
-| M6 | `warpc` | The first corpus case checked by a compiler written in Warp | `planned` |
-| M7 | both | Corpus parity: identical output from both compilers ([corpus.md](corpus.md) §6) | `planned` |
-| M8 | `warpc` | `warpc` builds itself; `warpboot` is frozen | `planned` |
+| 2 | `warp`, `warpboot` | The corpus, and the harness that runs it | 1 |
+| 3 | `warpboot` | The parser, and the tree's node shapes | 2 |
+| 4 | `warpboot` | The printer, and `parse(print(t)) == t` over the corpus | 3 |
+| 5 | `warpboot` | Identity, `patch`, revisions, and the structural merge check | 4 |
+| 6 | `warpboot` | Checking: names, types, effects, contracts, examples, and the speed gate | 5 |
 
-`0.1.0` is `shipped` when M8 passes. Until then, every claim about Warp is a claim about a document.
+### 3.3 The milestones, defined
+
+#### Milestone 2 — the corpus
+
+**Status:** `planned`. **Repositories:** `warp` for the cases, `warpboot` for the harness.
+
+**Goal:** the acceptance test exists before the thing it accepts, so that "round-trips over the corpus" means something when the printer first claims it.
+
+**Delivers**
+
+- `examples/` under `warp` — accepted programs, one per construct the compiler can reach: a module declaration, the item forms the parser knows, the expression rows, patterns, strings with escapes and interpolation.
+- `tests/` under `warp` — rejected programs with `expected.json` holding the exact diagnostic objects ([corpus.md](corpus.md) §3), one per code the compiler can produce.
+- `warpboot corpus <dir>` — runs every case, sorts the diagnostics by `(item, span.from, span.to, code)`, compares them to the expected file byte for byte, and exits `0` on a full pass, `1` on a mismatch, `2` on usage.
+
+**Exit criteria**
+
+- Every code in the `0xxx` class has at least one case, or a written reason in the case's directory that it cannot be produced yet.
+- `warpboot corpus` over `examples/` and `tests/` passes on `main`.
+- A deliberately wrong `expected.json` fails the run, and the failure names the case and the first differing field.
+
+**Depends on:** milestone 1 — the harness compares what the compiler can produce, so the corpus grows with it.
+
+**Does not do:** parity (that needs a second compiler), the benchmark (a different repository), or fixing what the corpus finds — a case that finds a bug is a `BUG` issue against the code, not a change to the case.
+
+### 3.4 After the five
+
+Evaluation and `std`; `warpc`'s first module in Warp; corpus parity; `warpc` building itself. Listed here rather than defined, because each depends on what the five before it discover — in particular on the evaluator speed gate, which decides whether the bootstrap needs a backend before `warpc` is large rather than after.
 
 ## 4. Planned, with no version yet
 
