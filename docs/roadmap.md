@@ -68,6 +68,32 @@ A milestone is a unit of "done": it states what it delivers, the exit criteria a
 
 **Does not do:** parity (that needs a second compiler), the benchmark (a different repository), or fixing what the corpus finds — a case that finds a bug is a `BUG` issue against the code, not a change to the case.
 
+#### Milestone 3 — the parser
+
+**Status:** `planned`. **Repository:** `warpboot`.
+
+**Goal:** tokens become the canonical tree's items, and `check` answers completely about a file's shape.
+
+**Delivers**
+
+- **Every item form** of [grammar.md](grammar.md) §2: `module`, `fn` with type parameters, parameters, a return type that may be a union, the effect clause, and the two contract clauses in R7's order; `type` as a struct or an enum; `error`; `const`; `example` bound to the item above it; `instruction` and `skill`.
+- **Statements and expressions** at the fifteen-row precedence table of §5, including `try`, the bitwise rows, casts, `match`, and the postfix forms.
+- **Patterns** of §6, with the case rule that decides a binding from a variant.
+- **Types** of §3: references with optional lifetimes, `fn` types, unions, tuples, generics, and paths.
+- **The tree** as §7 shapes it, one node per production, with no source text and no spans.
+- **Six more codes reachable**: `E0003` misplaced comment, `E0005` mixed type body, `E0006` orphan example, `E0008` missing body, `E0019` unexpected token, `E0020` unclosed delimiter.
+
+**Exit criteria**
+
+- Every production of §2 to §6 has a parser, and every one has at least one case in `examples/`.
+- Each of the six codes has a case in `tests/` whose expected objects match exactly.
+- `warpboot check` over `examples/` reports no diagnostics, and over `tests/` reports exactly the expected ones — which is what milestone 2's harness is for.
+- The parser returns an error rather than panicking on a token stream truncated at every token boundary, asserted as a property over the corpus.
+
+**Depends on:** milestone 2 — the cases are the exit criteria.
+
+**Does not do:** printing (4), name resolution or types (6), or contract checking; a program with three type errors parses cleanly and is milestone 6's problem.
+
 ### 3.4 After the five
 
 Evaluation and `std`; `warpc`'s first module in Warp; corpus parity; `warpc` building itself. Listed here rather than defined, because each depends on what the five before it discover — in particular on the evaluator speed gate, which decides whether the bootstrap needs a backend before `warpc` is large rather than after.
