@@ -1,0 +1,19 @@
+module remarks
+
+// Adds one to a number.
+fn inc(n: Int) -> Int {
+    let next = n + 1 // the only name this needs
+    next // the result
+}
+
+fn describe(code: Int) -> String {
+    match code {
+        0 => "ok" // the only success
+        _ => "other"
+    }
+}
+
+type Range { // a closed range
+    low: Int
+    high: Int
+} // end of Range

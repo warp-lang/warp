@@ -135,7 +135,7 @@ Two things milestone 3 deliberately leaves for later, each recorded in `warp`:
 
 Writing the printer found a parser bug on its first round trip: `try` took a unary operand, so `try g() + 1` parsed as `(try g()) + 1` while §5 makes `try` apply to the whole expression to its right. Fixed, with a test that pins the shape. That is the second defect the next milestone found in the previous one, which is the argument for building the acceptance test first.
 
-One gap this milestone makes visible and does not close: §7 gives an item a `remarks` list with no anchor to a line, while §8 requires a remark to print at the end of *its* line, so two programs that differ only in which line a remark ended hash and print the same. [warp#85](https://github.com/warp-lang/warp/issues/85) puts three resolutions to a decision; until one is taken, the printer joins an item's remarks on its body's last line and no corpus case has a remark.
+It also made a gap visible in §7 rather than in the code: an item's `remarks` list had no anchor to a line, so two programs that differ only in which line a remark ended hash and print the same. [Decision 0006](decisions/0006-a-remark-belongs-to-the-node-it-ends.md) closes it by giving each line-owning node its own `remark`, so a remark belongs to the node whose line it ends and two such programs no longer collide — the second specification change this milestone produced.
 
 #### Milestone 5 — identity, patches, and the merge check
 
