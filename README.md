@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/warp-lang/.github/main/profile/warp-logo-white.svg">
+    <img src="https://raw.githubusercontent.com/warp-lang/.github/main/profile/warp-logo.svg" alt="Warp" width="260">
+  </picture>
+</p>
+
 # Warp
 
 Warp is a statically typed, compiled language designed to be written mostly by AI agents working in parallel, and reviewed by humans. Many agents edit one codebase at the same time; humans read the meaning of each change rather than every line of text.
