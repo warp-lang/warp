@@ -205,10 +205,13 @@ Each of these has been decided against, deferred, or half-decided in the documen
 | `net` and `rand` | Tags in the effect set with no function that performs them. | [stdlib.md](stdlib.md) §2 |
 | Threads | Sound to add because there is no shared mutable state, and nothing needs them yet. | [model.md](model.md) §12 |
 | An `unsafe` item | Needs a contract the checker proves; without that it is the escape hatch Q6 removed. | [model.md](model.md) §11, [decision 0003](decisions/0003-the-standard-library-is-a-runtime.md) |
+| Foreign calls: FFI, inline C, and assembly | A direction, not a design: a program would write what the runtime already holds, and the checker would know nothing about the code it calls. It waits on the `unsafe` item and the contract that proves it. | [model.md](model.md) §11, [decision 0003](decisions/0003-the-standard-library-is-a-runtime.md) |
 | Traits and method syntax | Comparators and free functions cover what the library does today. | [types.md](types.md) §11 |
 | Escaping closures | Non-escaping closures cover "apply this to every element"; stored callbacks do not. | [model.md](model.md) §7 |
 | Package dependencies and a registry | Nothing consumes a package yet. | [files.md](files.md) §6 |
 | The benchmark repository | About fifty small problems in its own repository, each solved by an agent twice — once in a baseline language, once in Warp — so H1–H5 are measured on the same tasks rather than on anecdotes. | [design](design.md) §7 |
+
+The foreign-calls row is a direction rather than a decision, and it is deferred because the decision it depends on does not exist rather than because its cost is high. FFI is a Warp program writing what the runtime already does, so the question is not whether calling out is useful but what the checker still knows about an item that calls out; [model.md](model.md) §11 answers it today by having nothing to say, because nothing opts out of checking. It waits on the `unsafe` item and the contract that would have to prove it rather than routing around that decision, and its shape — its syntax, its effect, what a caller may assume — is not settled until then.
 
 ### The benchmark repository
 
