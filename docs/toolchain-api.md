@@ -1,6 +1,6 @@
 # Toolchain API contract
 
-**Status:** draft for review. **Contract:** 2.0.0, cut against language 0.1.0 ([versions](versions.md)).
+**Status:** draft for review. **Contract:** 2.0.1, cut against language 0.1.0 ([versions](versions.md)).
 
 This is the interface between agents and the Warp toolchain. [The design](design.md) explains why it exists; this document says exactly what crosses it. `warpc` is written to satisfy this contract, and a client can be written against it before `warpc` exists. Where implementation and contract disagree, the contract wins until it is amended.
 
@@ -60,7 +60,7 @@ Every request carries the revision the client last saw. Two clients at the same 
 ```json
 {
   "op": "patch",
-  "contract": "2.0.0",
+  "contract": "2.0.1",
   "request_id": "a3f1c2d0",
   "revision": "sha256:1f0e...",
   "edits": [
@@ -92,7 +92,7 @@ Every request carries the revision the client last saw. Two clients at the same 
 ```json
 {
   "op": "check",
-  "contract": "2.0.0",
+  "contract": "2.0.1",
   "revision": "sha256:1f0e...",
   "only": ["w1:7k3q9r2mx8tb0c4vdh5n6s1pa"]
 }
@@ -100,7 +100,7 @@ Every request carries the revision the client last saw. Two clients at the same 
 
 ```json
 {
-  "contract": "2.0.0",
+  "contract": "2.0.1",
   "revision": "sha256:1f0e...",
   "status": "errors",
   "diagnostics": [ "... §6 ..." ],
@@ -155,7 +155,7 @@ This is what a reviewer reads. It is generated from the tree diff and the diagno
 
 ```json
 {
-  "contract": "2.0.0",
+  "contract": "2.0.1",
   "from": "sha256:1f0e...",
   "to": "sha256:44a1...",
   "items": [
@@ -201,14 +201,14 @@ Traceability lives here, not in the language: the commit message references the 
 
 ## 9. Transports
 
-- **`warpc check --json [path]`** — one-shot, for CI and for agents that spawn a process per step. Writes one JSON object per line: diagnostics as they are produced, then the status object.
+- **`warpc check --json [path]`** — one-shot, for CI and for agents that spawn a process per step. Writes **one** JSON object: the response of §5, diagnostics and status together. A stream of diagnostics as they are produced is what `serve`'s `subscribe` is for, and a client that wants one gets it there; a client that wants an answer gets one line.
 - **`warpc serve`** — long-lived, JSON-RPC 2.0 over stdio. Same objects. Adds `subscribe` (stream diagnostics per item as they are produced), `revision` notification on accepted patches from any client, and `summary(from, to)`.
 - Exit codes from the CLI: `0` ok, `1` diagnostics, `2` usage or contract mismatch, `3` incomplete.
-- The CLI is a subset of `serve`: every CLI answer must be reproducible through `serve` with the same revision.
+- The CLI is a subset of `serve`: every CLI answer must be reproducible through `serve` with the same revision, and it is one response object rather than a fragment of a session.
 
 ## 10. Versions
 
-- `contract` is a semantic version string, `"2.0.0"` today. Its parts mean what [versions.md](versions.md) §2 says: a `MAJOR` change breaks a client that worked, a `MINOR` change adds and removes nothing, and a `PATCH` changes no object at all.
+- `contract` is a semantic version string, `"2.0.1"` today. Its parts mean what [versions.md](versions.md) §2 says: a `MAJOR` change breaks a client that worked, a `MINOR` change adds and removes nothing, and a `PATCH` changes no object at all.
 - **Additions do not break clients.** A client must ignore unknown fields and unknown diagnostic codes rather than fail on them, which is what lets the contract add a field without coordinating with anyone.
 - **A client sends `contract` with every request.** The toolchain answers with the version it speaks and refuses a request whose major it does not speak, rather than guessing at a version it was not written for.
 - **A contract version declares the language version it was cut against** and applies to that version and every later one ([versions.md](versions.md) §4). A client pins the contract and never tracks the language.
