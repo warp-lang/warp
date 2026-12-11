@@ -51,7 +51,7 @@ Every code in use, with the one condition that produces it, the template whose n
 | `E0010` | `byte-order-mark` | A file begins with a byte order mark | none (file-level) | [files](files.md) §1 |
 | `E0011` | `missing-final-newline` | A file's last line does not end with `\n` | none (file-level) | [files](files.md) §1 |
 | `E0012` | `invalid-character` | A `\r` not followed by `\n`, or another control character, outside a string and a comment | none | [files](files.md) §1 |
-| `E0013` | `bad-file-name` | A file name is not a lower-case identifier path | none: the repair is a rename, which is not a patch | [files](files.md) §2 |
+| `E0013` | `bad-file-name` | A file name is not a lower-case identifier path | none: the repair is a file rename, which is not a patch | [files](files.md) §2 |
 | `E0014` | `duplicate-module` | Two files derive one module path | none | [files](files.md) §2 |
 | `E0015` | `unknown-manifest-key` | `warp.toml` has a key that is not `name` | remove the key | [files](files.md) §3 |
 | `E0016` | `missing-module-declaration` | A file is empty or has no `module` item | none (file-level) | [files](files.md) §5 |
@@ -75,8 +75,9 @@ Every code in use, with the one condition that produces it, the template whose n
 | `E0502` | `expectation-mismatch` | An edit's `expect` is not the digest the target item has now | none: the client retries from `current` | [contract](toolchain-api.md) §3 |
 | `E0503` | `not-replaceable` | An edit replaces a part the item's kind does not have, or appends to one | none | [decision 0007](decisions/0007-a-patch-carries-canonical-subtrees.md) |
 | `E0504` | `malformed-subtree` | A subtree is not the shape its part has: an unknown key, a missing one, or the wrong kind of value | none | [decision 0007](decisions/0007-a-patch-carries-canonical-subtrees.md) |
-| `E0505` | `name-in-use` | A new item's kind and name are already taken in its module by an item that is not retired | none | [identity](identity.md) §3 |
+| `E0505` | `name-in-use` | An item's kind and name are already taken in its module by an item that is not retired — a `new`'s, or the name a `rename` asks for | none | [identity](identity.md) §3 |
 | `E0506` | `module-has-no-tree` | An edit's target module could not be read into a tree, so no edit to it can be applied | none | [files](files.md) §5 |
+| `E0507` | `item-still-referenced` | A `delete` names an item that another item in the package still resolves a reference to, in the state the patch produces | none: the repair is the referring items' edits, in the same patch | [contract](toolchain-api.md) §4, [decision 0010](decisions/0010-a-rename-and-a-deletion-are-edits-of-their-own.md) |
 | `W0001` | `no-evidence-for-public-item` | A `pub` item has neither doc text nor an `example` | add either | [syntax](syntax.md) R12 |
 
 ## 4. What every row fixes, and what a new code owes
