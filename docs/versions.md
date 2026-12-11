@@ -1,0 +1,87 @@
+# Versions
+
+**Status:** draft for review. Settles [design](design.md) Q5 and replaces the contract's integer version with a scheme that can describe a feature before it exists.
+
+The project has two things to version and, until now, one and a half schemes. The contract carries an integer that moves only on a breaking change ([toolchain-api.md](toolchain-api.md) §10). The grammar was to be "versioned later and separately", which is a promise rather than a scheme. And nothing in either says how a client learns which language a contract speaks, or how the specification can name a feature it has decided but not built.
+
+## 1. Two versions
+
+- **The language version** covers everything a program is written against: the grammar, the type system, the execution model, the standard surface, and the diagnostic codes.
+- **The contract version** covers everything an agent exchanges: the objects in [toolchain-api.md](toolchain-api.md), their fields, their codes and templates, and the transports that carry them.
+
+They are independent, and the independence is the point: a summary can gain a field without any program changing, and a syntax addition that changes no object can land without a client noticing.
+
+## 2. One scheme, for both
+
+Both are semantic versions, `MAJOR.MINOR.PATCH`, and the meaning of each part is the same idea on each side: what was valid before.
+
+| Part | Language | Contract |
+| --- | --- | --- |
+| `MAJOR` | A program that was valid is no longer valid. | A client that worked no longer works. |
+| `MINOR` | An addition: more programs are valid, and every program that was valid still is. | An addition: a field, a code, a method, a transport. Nothing is removed or retyped, and clients ignore what they do not know. |
+| `PATCH` | Nothing about validity changes: a clarification, a corrected example, a row added to a table that already implied it. | No object changes at all. |
+
+- **A change that is both is a `MAJOR`.** Removing a syntax form while adding another is breaking, whatever the net count.
+- **A `PATCH` may not be observed by any program or client.** If an implementation could behave differently under two patches of one version, they were two `MINOR`s.
+
+## 3. Before 1.0.0
+
+The language is at **0.1.0**: everything in this repository is specified and nothing is implemented. While the major is `0`:
+
+- **`MINOR` may break.** The design stage does not spend a major version on each change to a language nobody runs; it says so here rather than pretending increments are compatible.
+- **`1.0.0` is the first version that promises compatibility in the ordinary sense** — the first at which a program valid at `1.0.0` is valid at every `1.x.y`, and at which the contract's `1.x` is what a client can pin.
+
+The same applies to the contract, which is at `1.0.0` because it is a published interface even though no implementation ships yet.
+
+## 4. Compatibility between the two
+
+Every contract version declares the language version it was cut against, and applies to that version and every later one:
+
+```
+contract 1.0.0  requires language 0.1.0
+```
+
+- A contract version applies to `requires` and **every language version after it**, until a later contract version says otherwise. A client pins the contract and never has to track the language.
+- A toolchain implements one language version, named by its `SPEC.lock` ([repositories.md](repositories.md) §3), and says which contract versions it speaks.
+- A client that asks for a major the toolchain does not speak is refused loudly rather than answered with an approximation ([toolchain-api.md](toolchain-api.md) §10).
+- A language change that changes an object must move both versions, the contract first: the object exists before the syntax that produces it can be relied on.
+
+## 5. Planned features
+
+The reason the versions are independent is this: the specification may describe a feature before it is implemented, so the design is reviewable as a design rather than discovered as a patch.
+
+- A feature that is decided but not released is written in the document where it belongs, with a status line naming the version it is planned for:
+
+  ```
+  **Status:** planned for 0.2.0.
+  ```
+
+- **A planned feature is not part of any released version.** An implementation must not accept it, and a corpus case for it lands with the release it belongs to, because the corpus is the acceptance test for what exists ([corpus.md](corpus.md) §7).
+- A planned feature that is dropped is deleted, not marked abandoned: a specification that keeps a history of its own intentions stops being a description of the language.
+- Everything planned appears in the [roadmap](roadmap.md), and everything in the roadmap appears here, marked. The two are checked against each other when a version is released.
+
+## 6. Where the versions live
+
+| Version | Where |
+| --- | --- |
+| Language | `VERSION` at the root of `warp`, one line: `0.1.0`. A compiler's language version is the commit its `SPEC.lock` names, so the file states what that commit holds. |
+| Contract | The header of [toolchain-api.md](toolchain-api.md): `**Contract:** 1.0.0`, and the `contract` field of every request and response. |
+
+- A change that moves a version moves it in the same PR that changes the behavior, and updates the roadmap row in the same PR.
+- `VERSION` is read by CI to check that a corpus case's `expected.json` names a contract version that exists ([corpus.md](corpus.md) §3).
+
+## 7. What moves what
+
+| Change | Language | Contract |
+| --- | --- | --- |
+| A new syntax form that changes no object | `MINOR` | — |
+| A new diagnostic code | `MINOR` | `MINOR` |
+| A field added to a summary, a diagnostic, or a response | — | `MINOR` |
+| A code retired | `MINOR` | `MINOR` |
+| A field removed or retyped, or a code's meaning changed | `MINOR` | `MAJOR` |
+| A standard function added to `std`, or a primitive `fn` gained or changed | `MINOR` | — |
+| A standard function removed | `MAJOR` | — |
+| An effect tag added | `MINOR` | — |
+| A corrected example or a clarification | `PATCH` | — |
+| A new document about an existing behavior | `PATCH` | — |
+| A planned feature, not yet released | — | — |

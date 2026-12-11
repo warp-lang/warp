@@ -161,6 +161,6 @@ Steps 1 and 2 can run at the same time, and step 4 should start early enough to 
 
 **Q4 — Settled: a declared tag set, `{io, net, rand}`.** Effects are declared and never inferred, over-declaration is allowed, and `panic` is not a tag: every function may abort, so a tag on every signature would carry no information. The exhaustive list of abort reasons, and the argument that it is exhaustive, are in [the execution model](model.md). Effect rows and handlers are not in a first version.
 
-**Q5 — Does the contract version independently of the language?** *Recommendation: yes.* `contract: 1` now, grammar versioned later and separately, so tool clients are not coupled to syntax churn.
+**Q5 — Settled: yes, on one scheme.** The language and the contract are independently versioned semantic versions: a contract version declares the language version it was cut against and applies to that version and every later one, so a client pins the contract and never tracks syntax. The same rule lets the specification describe a feature before it exists, marked with the version it is planned for, which is what makes a roadmap meaningful. See [versions.md](versions.md).
 
 **Q6 — Settled: there is no `unsafe`.** The standard library is not written in Warp: primitives live in the runtime, expose only checked operations, and a Warp program has no way to opt out of checking. Porting a library into Warp later needs an `unsafe` item proved by its contract, which is a language change rather than a file move. Reasoning in [the execution model](model.md).
