@@ -1,0 +1,123 @@
+# The type system
+
+**Status:** draft for review. Fixes the types the checker targets, the rules that decide them, and the one string rendering two implementations must agree on.
+
+The [execution model](model.md) says when a value is copied, moved, or borrowed and [decision 0002](decisions/0002-error-cases-in-the-return-type.md) says where failures go. Neither says what a type *is*, so `Bytes`, `Header`, `read_u32`, and `type` in [syntax.md](syntax.md) have no definitions behind them and a checker has nothing to check against. This document supplies them, and it names what is deliberately absent: without that list, every absence is rediscovered as a bug report.
+
+## 1. What a type is for
+
+A type is an interface: it is what an agent reads before editing an item and what a reviewer reads instead of the body (R6). Every rule here follows from that. It is why there are no type aliases, no implicit conversions, and no inference that lets a signature depend on a body.
+
+## 2. Primitives
+
+| Type | Meaning | Copyable |
+| --- | --- | --- |
+| `Bool` | `true`, `false` | yes |
+| `Int` | signed, 64-bit, two's complement | yes |
+| `U32` | unsigned, 32-bit | yes |
+| `F64` | IEEE 754 binary64 | yes |
+| `Unit` | the empty tuple, `()` | yes |
+| `String` | UTF-8 text, owned | moves |
+| `Bytes` | byte sequence, owned | moves |
+
+- `.len` is a built-in field on `String`, `Bytes`, `List<T>`, and `Map<K, V>`: it is the number of bytes for `String` and `Bytes` and the number of elements otherwise. It is a field, not a call, because there is no method syntax (§12).
+- There is no `Char`. Text is `String`, and a character is a convention over its bytes.
+- Integer arithmetic is defined only between values of the same type (§7). There is no implicit widening, narrowing, or sign change.
+
+## 3. Compound types
+
+- **References**: `&T` and `&mut T`, with the rules in [model.md](model.md) §3.
+- **Tuples**: `(A, B)`, `(A,)` for one element, `()`. Tuples are copyable when every member is.
+- **Function types**: `fn(A, B) -> R`, describing both functions and closures. A fallible function's type includes its union: `fn(&Bytes) -> Header | BadMagic`.
+- **Unions**: `T | E | F`, as decision 0002 defines. No two members may be the same type, so a union is always decidable.
+
+## 4. Declared types
+
+`type` declares a struct or an enum, and which one it is depends on the shape of the body:
+
+```warp
+type Header {
+    magic: U32
+    len: U32
+}
+
+type Token {
+    Word { span: Span }
+    Number { value: Int }
+    End
+}
+```
+
+- A body of `name: Type` entries is a **struct**. An empty body is an empty struct.
+- A body of `Name { … }` or bare `Name` entries is an **enum**. Each is a variant; a variant's fields are as in a struct. An empty enum is not legal, because no value of it could ever exist.
+- Field names are unique within their type, and variants are unique within their enum.
+- A type may not contain itself without indirection: `type Node { next: Node }` is `WARP-E0301 recursive-type`. A `List<T>` or a `Map<K, V>` is indirection, because it owns heap storage.
+- Types are nominal. Two types with identical fields are different types. Nominal identity is the module path plus the name.
+
+## 5. Generics
+
+- `type Pair<A> { first: A, second: A }` and `fn first<T>(l: &List<T>) -> &T` declare parameters.
+- There are **no bounds**. A generic body may use its parameters only through the operations every type has: moving, borrowing, storing, matching, and the built-in `.len` where the parameter is a container.
+- Instantiation is uniform: `first::<U32>(l)` may be written to disambiguate, and is otherwise inferred (§8). There is no specialization, so a generic item means the same thing at every instantiation. This is what makes one digest per item meaningful under G6; a specialized item would be a different item.
+- Recursion through a generic parameter is legal; checking terminates because instantiation is not monomorphized during checking.
+
+## 6. Built-in collections
+
+`List<T>` and `Map<K, V>` are the only collections, and they are part of the language rather than the library, because their operations are what a checker reasons about and because there is no trait system to express a collection abstraction with.
+
+- A `List<T>` is an owned, ordered sequence. `l[i]` reads an element as `&T`; `l[i] = v` writes through an exclusive borrow. An index past the end aborts ([model.md](model.md) §8).
+- A `Map<K, V>` is an owned hash map. `m[k]` reads as `&V` and aborts on a missing key; the library provides a `contains` and a `get` for the non-aborting form. Insertion and removal are library operations through an exclusive borrow.
+- **A key type must be hashable**, and hashability is structural rather than trait-based: every primitive is hashable, and a declared type is hashable when all of its fields are. A `Map` whose key type is not hashable is `WARP-E0302 unhashable-key`. The hash of a declared type is the hash of its fields in declaration order, which is why adding a field changes the hash of every `Map` that uses it — a change the summary reports as a signature change on the type.
+
+## 7. Literals, arithmetic, and casts
+
+- An integer literal is untyped until its context fixes it: `let n: U32 = 1` is a `U32`, `let n = 1` is an `Int`, and a literal outside its type's range is `WARP-E0203 literal-out-of-range`. A float literal is always `F64`.
+- Arithmetic is between values of the same type, so `Int + U32` is `WARP-E0101 type-mismatch` with a fix that inserts a cast. Overflow, and division or remainder by zero, abort.
+- `as` is the only conversion, and it is explicit: `Int` ↔ `U32` (a value out of range aborts), `Int` ↔ `F64` (round toward zero, and a value not representable is the nearest representable or an infinity as IEEE 754 defines), `U32` → `F64`. There is no `as` between types that are not numeric.
+- Comparison `==`, `!=`, `<`, `<=`, `>`, `>=` is between values of the same type. `==` on a `String` or a `Bytes` compares contents; on a declared type it compares fields structurally; on a tuple it compares members. It never coerces (R9).
+- `String` has no `+`. Text is built with interpolation (R13).
+
+## 8. Inference
+
+- Every parameter type and every return type is written (R6). A body never influences a signature, which is what lets an item's interface be digested without its body (G6).
+- A local's type is inferred from its initializer: `let x = 1` is `Int`. A local is monomorphic; there is no local polymorphism, so `let id = first` is `WARP-E0204 ambiguous-generic` unless instantiated.
+- A call's generic arguments are inferred from the argument types and, failing that, from the expected type. If both are silent, the call is `WARP-E0204` with a fix that writes `::<…>`.
+
+## 9. Rendering
+
+A type has one string form. Diagnostics carry it in `types.expected` and `types.found`, and the parity rule compares those strings exactly, so the form is part of the contract rather than a prettiness choice.
+
+| Type | Rendered |
+| --- | --- |
+| a primitive or declared type | `Int`, `Header` |
+| a type whose name is not unique from the reporting item | `header::Header` |
+| a reference | `&Bytes`, `&mut List<Token>` |
+| a tuple | `(U32, Span)`, `(U32,)`, `()` |
+| a function value | `fn(&Bytes) -> Header` |
+| a union | `Header \| BadMagic` |
+| a generic instantiation | `List<Token>`, `Map<String, U32>` |
+
+- Lifetimes and effects are not part of the rendering: they are erased at run time and declared in the signature respectively. A type printed from a diagnostic therefore never contains `'a` or `!io`.
+- The rendering inserts no spaces except after a `,` in a generic argument list, which is the same convention the printer uses (R13, printer rules in the grammar).
+
+## 10. Modules and visibility
+
+- A module is a file. Its path is the file's path from the package root without the extension, with `/` as `::`: `src/lexer/scan.warp` is `lexer::scan`.
+- Every file's first item is `module <path>`, and it must equal the derived path, or `WARP-E0303 module-path-mismatch`.
+- Items are private to their module unless written `pub`. A private item used from another module is `WARP-E0304 private-item`.
+- There is no `use`, no re-export, and no type alias: a name is written by its full `module::name` path. The cost is verbosity in `warpc`'s own source. The reason is R1 — an import is a second way to spell a name, and its scope is invisible from the item that uses it.
+
+## 11. Deliberately absent
+
+| Absent | Cost |
+| --- | --- |
+| Traits and impls | No shared interface across types, so the library supplies algorithms taking a comparator closure (`sort(l, cmp)`) instead of a `Comparable` bound. |
+| Operator overloading | R9 already forbids it; arithmetic is arithmetic. |
+| Subtyping and variance | None anywhere, so the checker has no variance rule to get wrong. |
+| Type aliases | R1: one spelling per type. |
+| Specialization | One meaning per generic item, which keeps the item digest meaningful. |
+| Dependent and refinement types | Contracts carry the guarantees instead ([model.md](model.md) §10). |
+| Implicit conversions | R9. |
+| Method syntax | No `impl`, so there is nowhere for a method to live; `.len` is the only built-in field and the library is free functions. |
+
+Each row can be added later without invalidating a program that compiles today: adding traits or methods accepts more programs and takes nothing away.
