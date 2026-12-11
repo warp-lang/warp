@@ -62,4 +62,4 @@ Warp is in the design stage. The next milestones are:
 
 ## Contributing
 
-Every change starts as an issue and lands as its own pull request that closes it. Read [AGENTS.md](AGENTS.md) before opening either, and check the issue tracker for work already in flight before starting.
+Every change starts as an issue and lands as its own pull request that closes it. Read [AGENTS.md](AGENTS.md) before opening either, and check the open issues here for work already in flight before starting.
