@@ -143,6 +143,32 @@ A milestone is a unit of "done": it states what it delivers, the exit criteria a
 
 **Does not do:** checking, evaluation, or the change summary of the contract's §7 (which needs the checker's diagnostics to describe what changed).
 
+#### Milestone 6 — checking, and the speed gate
+
+**Status:** `planned`. **Repository:** `warpboot`.
+
+**Goal:** the language starts refusing programs for the reasons the design promises — an undeclared effect, a moved value, a `Map` key that cannot be hashed, an example that no longer matches its item — and, at the same time, the interpreter is priced before anything is built on top of it.
+
+**Delivers**
+
+- **Name resolution**, with visibility, module paths, and the `std` module's declarations.
+- **Types**: the rules of [types.md](types.md) — primitives, nominal types, references and lifetimes, generics, the two collections, literals, casts, and rendering — including the interface digest of its §7, so that a check is cached by item and reused.
+- **Effects**: declared, never inferred, over-declared freely ([model.md](model.md) §9).
+- **Contracts and examples**: `requires` and `ensures` type-checked against their parameters and `result`, examples collected into their item.
+- **Every `1xxx`, `2xxx`, `3xxx`, and `4xxx` code** in [diagnostics.md](diagnostics.md) §3, each with the fix the catalog promises.
+- **The speed gate**: a representative Warp program interpreted at a stated rate before the evaluator is built on.
+
+**Exit criteria**
+
+- Every catalogued code in those four classes has a case whose expected objects match exactly.
+- **Fixes are honest**: a property over `tests/` applies each offered fix and asserts the diagnostic stops firing, which is the promise contract §6 makes.
+- **The cache is sound**: changing a type's fields rechecks its users, and changing a body rechecks nobody ([identity.md](identity.md) §7).
+- **The gate**: the measurement is recorded here, and either it clears the threshold or it produces the number that reopens [decision 0001](decisions/0001-bootstrap-compiler-in-rust.md) about whether the bootstrap needs a backend sooner than design §6 intends.
+
+**Depends on:** milestone 5 — diagnostics name items, and items have identities only after it.
+
+**Does not do:** evaluation (the next milestone), which is where contracts are actually enforced at run time rather than typed.
+
 ### 3.4 After the five
 
 Evaluation and `std`; `warpc`'s first module in Warp; corpus parity; `warpc` building itself. Listed here rather than defined, because each depends on what the five before it discover — in particular on the evaluator speed gate, which decides whether the bootstrap needs a backend before `warpc` is large rather than after.
