@@ -11,11 +11,12 @@ The five parts §4 of the contract names have these shapes:
 | `replace` | The node |
 | --- | --- |
 | `item` | the item's own object, `kind` first |
-| `signature` | the item's interface keys for its kind: `fn` and `primitive` → `public`, `name`, `type_params`, `params`, `returns`, `effects`, `requires`, `ensures`; `const` → `public`, `name`, `ty`; `type` → `public`, `name`, `type_params`; `error` → `public`, `name`; `instruction` and `skill` → `name`, `for` |
+| `signature` | the item's interface keys for its kind: `fn` → `public`, `name`, `type_params`, `params`, `returns`, `effects`, `requires`, `ensures`; `primitive` → `public`, `name`, `type_params`, `params`, `returns`, `effects`; `const` → `public`, `name`, `ty`; `type` → `public`, `name`, `type_params`; `error` → `public`, `name`; `instruction` and `skill` → `name`, `for` |
 | `body` | the node that holds the item's body: `fn` → a block; `const` → an expression; `type` → `{"fields": […], "variants": […]}`; `error` → `{"fields": […]}`; `instruction` and `skill` → `{"text": "…"}` |
 | `docs` | an array of strings, one per line of doc text |
 | `examples` | an array of example objects |
 
+- **A `primitive` has no contract clauses to declare**, so its signature stops at `effects`: [grammar.md](../grammar.md) §2 says a primitive "carries no contract clauses: there is no body for a precondition to guard", and §7 gives it no `requires` or `ensures`. Listing them here would have made the one shape this table defines for a primitive a `WARP-E0504 malformed-subtree` under its own rule that an unknown key is refused.
 - **`signature` is the interface identity.md §7 already defines** — parameters, return type, effects, contract clauses, type parameters, and visibility — so a signature edit is exactly an interface change, and the check cache keyed by the interface digest invalidates on it and on nothing else.
 - **`append` adds to the end of an array part.** It is legal for `examples` and for nothing else: appending a field to a struct is not a replaceable part, because a field is not on the list.
 - **`new` carries a whole `item` node**, the same object as `replace: "item"`.
