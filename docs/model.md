@@ -93,7 +93,8 @@ A program aborts — the `panic` outcome — for exactly these reasons, and the 
 ## 10. Contracts are checked at run time
 
 - `requires` is evaluated on entry, with the parameters in scope. `ensures` is evaluated on every `return`, with the parameters and `result` in scope.
-- A contract expression may call only functions that declare no effects and are not themselves contract-checked recursively; the checker rejects anything else. A contract may not have an effect, or checking it would be a program.
+- A contract expression may call only functions that declare no effects and are not themselves contract-checked recursively; the checker rejects anything else. A contract may not have an effect, or checking it would be a program: a contract expression that calls a function declaring one is `WARP-E0401 effect-in-contract`.
+- **A contract expression has type `Bool`**, and one that does not is `WARP-E0101 type-mismatch`: a clause is evaluated to decide whether to abort, so nothing else can be its value.
 - A violation aborts (§8). It is not an error value, because a precondition violation is a bug in a caller that the caller promised not to have.
 - **No contract is proved.** The checker does not attempt to discharge a `requires` statically in v1; that is the largest postponed item in the design's §5 and its absence is stated here rather than discovered by a reviewer reading a green build.
 

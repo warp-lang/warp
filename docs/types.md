@@ -29,6 +29,7 @@ A type is an interface: it is what an agent reads before editing an item and wha
 - **References**: `&T` and `&mut T`, with the rules in [model.md](model.md) §3.
 - **Tuples**: `(A, B)`, `(A,)` for one element, `()`. Tuples are copyable when every member is.
 - **Function types**: `fn(A, B) -> R`, describing both functions and closures. A fallible function's type includes its union: `fn(&Bytes) -> Header | BadMagic`.
+- **Calls**: a function type's components are its parameters in order, and a call supplies one argument per parameter, each at that parameter's type. An argument count that is not the type's is `WARP-E0103 argument-count-mismatch`, and an argument of another type is `WARP-E0101 type-mismatch`.
 - **Unions**: `T | E | F`, as decision 0002 defines. No two members may be the same type, so a union is always decidable.
 
 ## 4. Declared types
@@ -108,6 +109,7 @@ A type has one string form. Diagnostics carry it in `types.expected` and `types.
 - Every file's first item is `module <path>`, and it must equal the derived path, or `WARP-E0303 module-path-mismatch`.
 - Items are private to their module unless written `pub`. A private item used from another module is `WARP-E0304 private-item`.
 - There is no `use`, no re-export, and no type alias: a name is written by its full `module::name` path. The cost is verbosity in `warpc`'s own source. The reason is R1 — an import is a second way to spell a name, and its scope is invisible from the item that uses it.
+- A name that resolves to no item in scope is `WARP-E0102 unresolved-name`, whether it stands in a type, an expression, or a pattern ([grammar.md](grammar.md) §6).
 - `std` is the one module the toolchain provides: it is always resolvable, it needs no declaration, and its name cannot be redefined. It holds only the operations a Warp program cannot express ([stdlib.md](stdlib.md)).
 
 ## 11. Deliberately absent
