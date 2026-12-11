@@ -78,7 +78,7 @@ A program aborts — the `panic` outcome — for exactly these reasons, and the 
 2. Index out of bounds, and a missing key in a `Map`.
 3. A violated `requires` or `ensures` (§10), or a failed `assert` in an `example`.
 4. Stack exhaustion from recursion.
-5. A runtime call that fails in a way the library does not report as a value.
+5. A `std` call that fails in a way it does not report as a value.
 
 **There is no `panic` effect tag.** Q4's proposed set contained one; it is removed because panic is reachable from every function (any `+` can overflow) and a tag that is on every signature carries no information. Aborting is instead a defined outcome of every function, and because §11 removes `unsafe` the list above really is the whole list. The declared effect set is `{io, net, rand}`.
 
@@ -99,11 +99,11 @@ A program aborts — the `panic` outcome — for exactly these reasons, and the 
 
 ## 11. There is no `unsafe` (settles Q6)
 
-Q6 asked whether v1 needs an escape hatch so the standard library can be written. It does not, because the standard library is not written in Warp: primitives live in the runtime the bootstrap compiler is, and they expose only checked operations. `Map` hashes in the runtime; `List` grows in the runtime; a file handle's drop closes the file in the runtime.
+Q6 asked whether v1 needs an escape hatch so the standard library can be written. It does not, because there is almost no standard library: `std` holds only the operations a Warp program cannot express — the machine, the process, representation, and abort — and each exposes a checked signature ([decision 0003](decisions/0003-the-standard-library-is-a-runtime.md)). Everything else, from hashing to JSON to sorting, is Warp code under the rules in this document. `Map` hashes in the runtime because the checker reasons about hashability; `List` grows in the runtime; a file's contents arrive through `std`.
 
 - No `unsafe` block, no raw pointer, no transmute, no unchecked indexing.
 - A Warp program's safety properties are therefore total: the checker establishes them and nothing can opt out.
-- The cost: nothing can be implemented in Warp that requires unchecked access to memory, so porting the library into Warp is a future language change (an `unsafe` item, proved by its contract) rather than a file move.
+- The cost: nothing can be implemented in Warp that requires unchecked access to memory, so the few operations that need it stay outside the language, and moving one in later is a language change (an `unsafe` item, proved by its contract) rather than a file move.
 
 ## 12. Deliberately absent, and what each absence costs
 
