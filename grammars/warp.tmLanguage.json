@@ -1,0 +1,643 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Warp",
+  "scopeName": "source.warp",
+  "fileTypes": [
+    "warp"
+  ],
+  "patterns": [
+    {
+      "include": "#main"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "match": "(//)(.*)$",
+          "name": "comment.line.double-slash.warp",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.warp"
+            }
+          }
+        }
+      ]
+    },
+    "interpolation": {
+      "name": "meta.interpolation.warp",
+      "begin": "\\{",
+      "end": "\\}",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.interpolation.begin.warp"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.interpolation.end.warp"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#interpolation"
+        },
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#expressions"
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.warp",
+      "begin": "\"",
+      "end": "\"",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.warp"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.warp"
+        }
+      },
+      "patterns": [
+        {
+          "match": "\\{\\{|\\}\\}",
+          "name": "constant.character.escape.brace.warp"
+        },
+        {
+          "include": "#interpolation"
+        },
+        {
+          "match": "\\\\(?:[\\\\\"nrt0]|u\\{[0-9a-fA-F]+\\})",
+          "name": "constant.character.escape.warp"
+        },
+        {
+          "match": "\\\\",
+          "name": "invalid.illegal.character.escape.warp"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "match": "\\b0x[0-9a-fA-F][0-9a-fA-F_]*\\b",
+          "name": "constant.numeric.hex.warp"
+        },
+        {
+          "match": "\\b0o[0-7][0-7_]*\\b",
+          "name": "constant.numeric.oct.warp"
+        },
+        {
+          "match": "\\b0b[01][01_]*\\b",
+          "name": "constant.numeric.bin.warp"
+        },
+        {
+          "match": "\\b[0-9][0-9_]*\\.[0-9][0-9_]*(?:[eE][-+]?[0-9]+)?\\b",
+          "name": "constant.numeric.float.warp"
+        },
+        {
+          "match": "\\b[0-9][0-9_]*\\b",
+          "name": "constant.numeric.decimal.warp"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "match": "\\b(if|else|while|for|in|match|return|break|continue|try)\\b",
+          "name": "keyword.control.warp"
+        },
+        {
+          "match": "\\b(fn)\\b",
+          "name": "keyword.other.fn.warp"
+        },
+        {
+          "match": "\\b(primitive)\\b",
+          "name": "keyword.other.primitive.warp"
+        },
+        {
+          "match": "\\b(module)\\b",
+          "name": "keyword.other.module.warp"
+        },
+        {
+          "match": "\\b(type)\\b",
+          "name": "keyword.other.type.warp"
+        },
+        {
+          "match": "\\b(error)\\b",
+          "name": "keyword.other.error.warp"
+        },
+        {
+          "match": "\\b(const)\\b",
+          "name": "keyword.other.const.warp"
+        },
+        {
+          "match": "\\b(let)\\b",
+          "name": "keyword.other.let.warp"
+        },
+        {
+          "match": "\\b(effect)\\b",
+          "name": "keyword.other.effect.warp"
+        },
+        {
+          "match": "\\b(requires)\\b",
+          "name": "keyword.other.requires.warp"
+        },
+        {
+          "match": "\\b(ensures)\\b",
+          "name": "keyword.other.ensures.warp"
+        },
+        {
+          "match": "\\b(example)\\b",
+          "name": "keyword.other.example.warp"
+        },
+        {
+          "match": "\\b(instruction)\\b",
+          "name": "keyword.other.instruction.warp"
+        },
+        {
+          "match": "\\b(skill)\\b",
+          "name": "keyword.other.skill.warp"
+        },
+        {
+          "match": "\\b(pub)\\b",
+          "name": "storage.modifier.visibility.warp"
+        },
+        {
+          "match": "\\b(mut)\\b",
+          "name": "storage.modifier.mut.warp"
+        },
+        {
+          "match": "\\b(as)\\b",
+          "name": "keyword.operator.cast.warp"
+        },
+        {
+          "match": "\\b(true|false)\\b",
+          "name": "constant.language.bool.warp"
+        }
+      ]
+    },
+    "lifetimes": {
+      "patterns": [
+        {
+          "match": "(')([a-z_][A-Za-z0-9_]*)(?!')",
+          "name": "meta.lifetime.warp",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.lifetime.warp"
+            },
+            "2": {
+              "name": "entity.name.type.lifetime.warp"
+            }
+          }
+        }
+      ]
+    },
+    "angle-brackets": {
+      "name": "meta.generic.warp",
+      "begin": "(<)(?=['A-Z])",
+      "end": "(>)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.section.angle.begin.warp"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.section.angle.end.warp"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#angle-brackets"
+        },
+        {
+          "include": "#lifetimes"
+        },
+        {
+          "include": "#type-names"
+        },
+        {
+          "include": "#punctuation"
+        },
+        {
+          "include": "#strings"
+        }
+      ]
+    },
+    "type-names": {
+      "patterns": [
+        {
+          "match": "\\b(Bool|Int|U32|F64|String|Bytes)\\b",
+          "name": "storage.type.primitive.warp"
+        },
+        {
+          "match": "\\b[A-Z][A-Za-z0-9_]*\\b",
+          "name": "entity.name.type.warp"
+        }
+      ]
+    },
+    "paths": {
+      "patterns": [
+        {
+          "match": "\\b([a-z_][A-Za-z0-9_]*)(::)",
+          "name": "meta.path.warp",
+          "captures": {
+            "1": {
+              "name": "entity.name.namespace.warp"
+            },
+            "2": {
+              "name": "punctuation.separator.namespace.warp"
+            }
+          }
+        }
+      ]
+    },
+    "calls": {
+      "patterns": [
+        {
+          "match": "\\b([a-z_][A-Za-z0-9_]*)(?=\\s*\\()",
+          "name": "entity.name.function.warp"
+        }
+      ]
+    },
+    "identifiers": {
+      "patterns": [
+        {
+          "match": "\\b[a-z_][A-Za-z0-9_]*\\b",
+          "name": "variable.other.warp"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "match": "\\(",
+          "name": "punctuation.section.parens.begin.warp"
+        },
+        {
+          "match": "\\)",
+          "name": "punctuation.section.parens.end.warp"
+        },
+        {
+          "match": "\\[",
+          "name": "punctuation.section.brackets.begin.warp"
+        },
+        {
+          "match": "\\]",
+          "name": "punctuation.section.brackets.end.warp"
+        },
+        {
+          "match": "\\{",
+          "name": "punctuation.section.block.begin.warp"
+        },
+        {
+          "match": "\\}",
+          "name": "punctuation.section.block.end.warp"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.warp"
+        },
+        {
+          "match": ":",
+          "name": "punctuation.separator.colon.warp"
+        },
+        {
+          "match": "\\.",
+          "name": "punctuation.separator.dot.warp"
+        },
+        {
+          "match": ";",
+          "name": "invalid.illegal.semicolon.warp"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "match": "->",
+          "name": "keyword.operator.arrow.skinny.warp"
+        },
+        {
+          "match": "=>",
+          "name": "keyword.operator.arrow.fat.warp"
+        },
+        {
+          "match": "==|!=|<=|>=",
+          "name": "keyword.operator.comparison.warp"
+        },
+        {
+          "match": "&&|\\|\\|",
+          "name": "keyword.operator.logical.warp"
+        },
+        {
+          "match": "!",
+          "name": "keyword.operator.logical.warp"
+        },
+        {
+          "match": "<<|>>",
+          "name": "keyword.operator.bitwise.warp"
+        },
+        {
+          "match": "[\\^|]",
+          "name": "keyword.operator.bitwise.warp"
+        },
+        {
+          "match": "&",
+          "name": "keyword.operator.borrow.warp"
+        },
+        {
+          "match": "=",
+          "name": "keyword.operator.assignment.warp"
+        },
+        {
+          "match": "[+\\-*/%]",
+          "name": "keyword.operator.math.warp"
+        },
+        {
+          "match": "[<>]",
+          "name": "keyword.operator.comparison.warp"
+        }
+      ]
+    },
+    "expressions": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "include": "#numbers"
+        },
+        {
+          "include": "#keywords"
+        },
+        {
+          "include": "#lifetimes"
+        },
+        {
+          "include": "#angle-brackets"
+        },
+        {
+          "include": "#paths"
+        },
+        {
+          "include": "#type-names"
+        },
+        {
+          "include": "#calls"
+        },
+        {
+          "include": "#identifiers"
+        },
+        {
+          "include": "#punctuation"
+        },
+        {
+          "include": "#operators"
+        }
+      ]
+    },
+    "effect-clause": {
+      "name": "meta.effect.warp",
+      "begin": "\\b(effect)\\s*(\\{)",
+      "end": "(\\})",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.effect.warp"
+        },
+        "2": {
+          "name": "punctuation.section.block.begin.warp"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.section.block.end.warp"
+        }
+      },
+      "patterns": [
+        {
+          "match": "\\b(io|net|rand)\\b",
+          "name": "constant.language.effect.warp"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.warp"
+        },
+        {
+          "include": "#comments"
+        }
+      ]
+    },
+    "parameters": {
+      "patterns": [
+        {
+          "match": "\\b([a-z_][A-Za-z0-9_]*)(?=\\s*:(?!:))",
+          "name": "variable.parameter.warp"
+        }
+      ]
+    },
+    "signature": {
+      "patterns": [
+        {
+          "include": "#effect-clause"
+        },
+        {
+          "include": "#parameters"
+        },
+        {
+          "include": "#expressions"
+        }
+      ]
+    },
+    "module-declaration": {
+      "name": "meta.module.warp",
+      "begin": "^\\s*(module)\\b",
+      "end": "$",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.module.warp"
+        }
+      },
+      "patterns": [
+        {
+          "match": "\\b[a-z_][A-Za-z0-9_]*\\b",
+          "name": "entity.name.namespace.warp"
+        },
+        {
+          "match": "::",
+          "name": "punctuation.separator.namespace.warp"
+        },
+        {
+          "include": "#comments"
+        }
+      ]
+    },
+    "function-item": {
+      "name": "meta.function.definition.warp",
+      "begin": "^\\s*(?:(pub)\\s+)?(?:(primitive)\\s+)?(fn)\\s+([a-z_][A-Za-z0-9_]*)",
+      "end": "(?=\\{)|$",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.modifier.visibility.warp"
+        },
+        "2": {
+          "name": "keyword.other.primitive.warp"
+        },
+        "3": {
+          "name": "keyword.other.fn.warp"
+        },
+        "4": {
+          "name": "entity.name.function.warp"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#signature"
+        }
+      ]
+    },
+    "type-item": {
+      "patterns": [
+        {
+          "match": "^\\s*(?:(pub)\\s+)?(type)\\s+([A-Z][A-Za-z0-9_]*)",
+          "name": "meta.type.declaration.warp",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.visibility.warp"
+            },
+            "2": {
+              "name": "keyword.other.type.warp"
+            },
+            "3": {
+              "name": "entity.name.type.warp"
+            }
+          }
+        }
+      ]
+    },
+    "error-item": {
+      "patterns": [
+        {
+          "match": "^\\s*(?:(pub)\\s+)?(error)\\s+([A-Z][A-Za-z0-9_]*)",
+          "name": "meta.error.declaration.warp",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.visibility.warp"
+            },
+            "2": {
+              "name": "keyword.other.error.warp"
+            },
+            "3": {
+              "name": "entity.name.type.warp"
+            }
+          }
+        }
+      ]
+    },
+    "const-item": {
+      "patterns": [
+        {
+          "match": "^\\s*(?:(pub)\\s+)?(const)\\s+([a-z_][A-Za-z0-9_]*)",
+          "name": "meta.const.declaration.warp",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.visibility.warp"
+            },
+            "2": {
+              "name": "keyword.other.const.warp"
+            },
+            "3": {
+              "name": "variable.other.constant.warp"
+            }
+          }
+        }
+      ]
+    },
+    "example-item": {
+      "patterns": [
+        {
+          "match": "^\\s*(example)\\b",
+          "name": "keyword.other.example.warp"
+        }
+      ]
+    },
+    "instruction-item": {
+      "patterns": [
+        {
+          "match": "^\\s*(instruction)\\s+([a-z_][A-Za-z0-9_]*)",
+          "name": "meta.instruction.declaration.warp",
+          "captures": {
+            "1": {
+              "name": "keyword.other.instruction.warp"
+            },
+            "2": {
+              "name": "entity.name.section.warp"
+            }
+          }
+        }
+      ]
+    },
+    "skill-item": {
+      "patterns": [
+        {
+          "match": "^\\s*(skill)\\s+([a-z_][A-Za-z0-9_]*)",
+          "name": "meta.skill.declaration.warp",
+          "captures": {
+            "1": {
+              "name": "keyword.other.skill.warp"
+            },
+            "2": {
+              "name": "entity.name.section.warp"
+            }
+          }
+        }
+      ]
+    },
+    "main": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#module-declaration"
+        },
+        {
+          "include": "#function-item"
+        },
+        {
+          "include": "#type-item"
+        },
+        {
+          "include": "#error-item"
+        },
+        {
+          "include": "#const-item"
+        },
+        {
+          "include": "#example-item"
+        },
+        {
+          "include": "#instruction-item"
+        },
+        {
+          "include": "#skill-item"
+        },
+        {
+          "include": "#expressions"
+        }
+      ]
+    }
+  }
+}

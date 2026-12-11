@@ -1,0 +1,70 @@
+module expressions
+
+// A closed range of integers.
+type Range {
+    low: Int
+    high: Int
+}
+
+// The error a list reports when it has no first value.
+error Missing {
+    key: String
+}
+
+// Combines two masks the way a rasteriser does.
+fn mask(a: U32, b: U32) -> U32 {
+    (a & b) | (a ^ (b << 1)) | (a >> 2)
+}
+
+// Drops the low bit of a mask, in every base the language writes integers in.
+fn literals() -> U32 {
+    0b1010_1010 ^ 0o17 ^ 0x2f
+}
+
+// Scales an integer into a float, with the cast binding tighter than the sum.
+fn scaled(x: Int) -> F64 {
+    let negated = -x
+    (negated as F64) + 1.5
+}
+
+// Reads a pair by its tuple index.
+fn pair_sum() -> Int {
+    let pair = (3, 4)
+    pair.0 + pair.1
+}
+
+// Reads through a borrow, then writes through it.
+fn bump(counter: &mut Int) -> Int {
+    let before = *counter
+    *counter = before + 1
+    before
+}
+
+// Answers whether a value is even, and whether a mask has any bit at all.
+fn facts(value: Int, mask: U32) -> Bool {
+    let even = value % 2 == 0
+    let mut any = false
+    if mask != 0 {
+        any = true
+    }
+    even && any
+}
+
+// Greets a name, with the interpolation and the escapes in one literal.
+fn greeting(name: &String) -> String {
+    "hello, {name}\t{{literal}}\n"
+}
+
+// Names the first value of a list, or the error when there is none.
+fn head(values: &List<Int>) -> Int | Missing {
+    if values.len == 0 {
+        return error Missing { key: "empty" }
+    }
+    values[0]
+}
+
+// Builds a range and counts how wide it is.
+fn width(low: Int, high: Int) -> Int {
+    let range = Range { low: low, high: high }
+    range.high - range.low
+}

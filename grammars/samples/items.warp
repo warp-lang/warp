@@ -1,0 +1,50 @@
+module items
+
+// A cache keyed by a name.
+type Cache<K, V> {
+    entries: Map<K, V>
+}
+
+// What a header carries: the format's magic number and the body's length.
+type Header {
+    magic: U32
+    len: U32
+}
+
+// A shape covers one cell, or a rectangle.
+type Shape {
+    Dot { at: Header }
+    Line {
+        from: Header
+        to: Header
+    }
+}
+
+// The error a missing key reports.
+error Missing {
+    key: String
+}
+
+// The magic number every header starts with.
+const magic: U32 = 0x5741
+
+// Reads a whole file; the runtime owns the file system.
+pub primitive fn read_file(path: &String) -> Bytes | Missing effect {io}
+
+// Answers whether a cache holds anything at all.
+pub fn holds<K, V>(cache: &Cache<K, V>) -> Bool {
+    cache.entries.len > 0
+}
+
+example "a header carries its length" {
+    let header = Header { magic: 0x5741, len: 8 }
+    std::assert(header.len == 8)
+}
+
+instruction name_it_once {
+    "Spell a key the same way at every call site: the checker compares the names it reads."
+}
+
+skill read_the_header for [holds] {
+    "Read the header before you trust the bytes it describes."
+}

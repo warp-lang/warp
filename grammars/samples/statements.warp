@@ -1,0 +1,55 @@
+module statements
+
+// Counts how many values are positive, skipping the rest.
+fn count_positives(values: &List<Int>) -> Int {
+    let mut count = 0
+    for value in values {
+        if value < 0 {
+            continue
+        }
+        count = count + 1
+    }
+    count
+}
+
+// Finds the first index of a wanted value, or the length when there is none.
+fn first_match(values: &List<Int>, wanted: Int) -> U32 {
+    let mut index: U32 = 0
+    let mut found = values.len
+    while index < values.len {
+        if values[index] == wanted {
+            found = index
+            break
+        }
+        index = index + 1
+    }
+    found
+}
+
+// Names a status code, with the fallback on the line it ends.
+fn describe(code: Int) -> String {
+    let mut text = "other" // the fallback for every code not named here
+    if code == 0 {
+        text = "ok"
+    } else if code == 404 {
+        text = "missing"
+    } else {
+        text = "other"
+    }
+    text
+}
+
+// Names a status code, arm by arm, with a remark on the only success.
+fn classify(code: Int) -> String {
+    match code {
+        0 => "ok" // the only success
+        404 => "missing"
+        _ => "other"
+    }
+}
+
+// Reads a file and answers its size, or the error the read met.
+fn size_or_error(path: &String) -> U32 | std::IoError effect {io} {
+    let bytes = try std::read_file(path)
+    return bytes.len
+}
