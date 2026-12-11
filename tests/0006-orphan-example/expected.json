@@ -1,0 +1,20 @@
+{
+  "contract": "2.3.0",
+  "diagnostics": [
+    {
+      "code": "WARP-E0006",
+      "severity": "error",
+      "span": {
+        "file": "orphan_example.warp",
+        "from": 23,
+        "to": 60
+      },
+      "message": {
+        "params": {},
+        "template": "orphan-example"
+      },
+      "docs": "https://github.com/warp-lang/warp/blob/main/docs/diagnostics/WARP-E0006.md",
+      "related": []
+    }
+  ]
+}

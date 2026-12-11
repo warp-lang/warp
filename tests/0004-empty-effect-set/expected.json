@@ -1,0 +1,20 @@
+{
+  "contract": "2.3.0",
+  "diagnostics": [
+    {
+      "code": "WARP-E0004",
+      "severity": "error",
+      "span": {
+        "file": "empty_effect_set.warp",
+        "from": 50,
+        "to": 52
+      },
+      "message": {
+        "params": {},
+        "template": "empty-effect-set"
+      },
+      "docs": "https://github.com/warp-lang/warp/blob/main/docs/diagnostics/WARP-E0004.md",
+      "related": []
+    }
+  ]
+}

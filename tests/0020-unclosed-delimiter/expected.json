@@ -1,0 +1,23 @@
+{
+  "contract": "2.3.0",
+  "diagnostics": [
+    {
+      "code": "WARP-E0020",
+      "severity": "error",
+      "span": {
+        "file": "unclosed_delimiter.warp",
+        "from": 45,
+        "to": 61
+      },
+      "message": {
+        "params": {
+          "at": "45",
+          "delimiter": "{"
+        },
+        "template": "unclosed-delimiter"
+      },
+      "docs": "https://github.com/warp-lang/warp/blob/main/docs/diagnostics/WARP-E0020.md",
+      "related": []
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+module report
+
+fn describe(code: Int) -> String {
+    match code {
+        0 => "ok"
+        404 => "missing"
+        _ => "other"
+    }
+}
+
+fn place(pair: (Int, Int)) -> String {
+    match pair {
+        (0, 0) => "origin"
+        (x, 0) => "x axis"
+        (0, y) => "y axis"
+        (x, y) => "somewhere"
+    }
+}
+
+fn either(name: &String) -> Bool {
+    name.len > 0 || name.len == 0
+}

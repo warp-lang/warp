@@ -1,0 +1,5 @@
+module orphan_example
+
+example "nothing above it" {
+    ()
+}

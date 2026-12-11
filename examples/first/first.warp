@@ -4,3 +4,9 @@ module first
 fn first<'a, T>(values: &'a List<T>) -> &'a T requires values.len > 0 {
     values[0]
 }
+
+// Appends a value, through an exclusive borrow of the list.
+fn push<T>(values: &mut List<T>, value: T) -> () {
+    values[values.len] = value
+    ()
+}

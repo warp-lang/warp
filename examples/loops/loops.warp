@@ -1,0 +1,25 @@
+module loops
+
+fn count_positives(values: &List<Int>) -> Int {
+    let mut count = 0
+    for value in values {
+        if value < 0 {
+            continue
+        }
+        count = count + 1
+    }
+    count
+}
+
+fn first_match(values: &List<Int>, wanted: Int) -> U32 {
+    let mut i: U32 = 0
+    let mut found = values.len
+    while i < values.len {
+        if values[i] == wanted {
+            found = i
+            break
+        }
+        i = i + 1
+    }
+    found
+}

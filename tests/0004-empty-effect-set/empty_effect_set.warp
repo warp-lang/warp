@@ -1,0 +1,5 @@
+module empty_effect_set
+
+fn main() -> Unit effect {} {
+    ()
+}
