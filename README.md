@@ -7,7 +7,7 @@
 
 # warp
 
-Warp is a statically typed, compiled language designed to be written mostly by AI agents working in parallel, and reviewed by humans.
+Warp exists to test one measurable claim: a fleet of agents writing one codebase has fewer merge conflicts, fewer failed edits, fewer wasted check cycles, and less reviewer time per useful change than the same work in an existing language, because the source representation makes those failures structurally impossible rather than merely discouraged.
 
 **Status: design stage.** There is no working compiler yet: [`warpboot`](https://github.com/warp-lang/warpboot) parses and prints Warp at the pinned specification, and the [roadmap](docs/roadmap.md) says what each milestone adds.
 
