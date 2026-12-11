@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  docs-links:
+    name: docs links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: every link names a path that exists
+        run: python3 tools/check_docs_links.py
+
+  corpus-shape:
+    name: corpus shape
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: the corpus keeps its shape and its size
+        run: python3 tools/check_corpus_shape.py
