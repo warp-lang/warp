@@ -103,7 +103,7 @@ A type has one string form. Diagnostics carry it in `types.expected` and `types.
 
 ## 10. Modules and visibility
 
-- A module is a file. Its path is the file's path from the package root without the extension, with `/` as `::`: `src/lexer/scan.warp` is `lexer::scan`.
+- A module is a file. Its path is the file's path from the package root without the extension, with `/` as `::`: `lexer/scan.warp` is `lexer::scan` ([files.md](files.md) §2).
 - Every file's first item is `module <path>`, and it must equal the derived path, or `WARP-E0303 module-path-mismatch`.
 - Items are private to their module unless written `pub`. A private item used from another module is `WARP-E0304 private-item`.
 - There is no `use`, no re-export, and no type alias: a name is written by its full `module::name` path. The cost is verbosity in `warpc`'s own source. The reason is R1 — an import is a second way to spell a name, and its scope is invisible from the item that uses it.
