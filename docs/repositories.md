@@ -59,6 +59,28 @@ Superseding a decision means a new record that names the old one. Records are no
 
 The open questions in the [design](design.md) and the [contract](toolchain-api.md) are decided this way, and closing one updates the document that raised it in the same PR.
 
-## 7. What is deliberately not defined here
+## 7. Types of work
+
+Every issue and every pull request carries **exactly one type**, written as a prefix on its title and as a `type/…` label. The type says what the change does for someone who uses the repository; the title says what it is.
+
+| Prefix | Label | What it means | Example title |
+| --- | --- | --- | --- |
+| `FEAT` | `type/feat` | The language or a toolchain gains a capability. In `warp`, a new promise written into the specification is a feature: the specification is the product. | `FEAT: Specify item identity, digests, and revisions` |
+| `BUG` | `type/bug` | Something the specification or a compiler promises does not happen as promised. | `BUG: Printer drops the trailing comma on a broken argument list` |
+| `REF` | `type/ref` | Behavior unchanged; structure of the implementation changed. | `REF: Split the checker into name resolution and type checking` |
+| `PERF` | `type/perf` | Behavior unchanged; the same work done faster. | `PERF: Stop rebuilding the item index on every check` |
+| `TEST` | `type/test` | The corpus, a fixture, or the harness that runs them. | `TEST: Add a corpus case for an unhandled error case` |
+| `DOCS` | `type/docs` | Text about what already exists: a guide, a README, an example that illustrates rather than promises. | `DOCS: Explain how a package is laid out` |
+| `CHORE` | `type/chore` | Build, dependencies, labels, release mechanics, repository configuration. | `CHORE: Track work with typed issues` |
+| `DEC` | `type/dec` | A decision record that settles an open question, with the documents it forces. | `DEC: Error cases are declared in the return type` |
+
+The rules:
+
+- **One type, never two.** A change that is a feature and a fix is two issues and two pull requests (§2). A PR inherits its issue's type and repeats the prefix, so the squash subject and the issue title agree (see §5).
+- **The list is capped at ten.** Adding a type is its own issue; adding an eleventh requires retiring one in the same pull request. The cap is the point: a typology of eight asks a writer to pick one of eight and get it right, while a vocabulary of fifteen asks them to guess, and a guess recorded as metadata is worse than no metadata.
+- **The type describes the change, not the file it lands in.** A specification PR that promises new behavior is `FEAT` even though every byte of it is prose; a `README` correction is `DOCS` even though it is in the same file.
+- **Pick by what the reader gains.** A change that promises behavior the reader did not have is `FEAT`; one that repairs a promise is `BUG`; one that changes nothing observable is `REF`, `PERF`, or `DOCS`. If no type fits without an argument, the change is probably two changes, and §2 already says so.
+
+## 8. What is deliberately not defined here
 
 Directory layout, module boundaries, the release process, and version numbers. The first code proposes them, and they are cheap to change while a repository is small — which is the opposite of true for everything above.
