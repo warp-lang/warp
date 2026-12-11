@@ -84,8 +84,11 @@ Every request carries the revision the client last saw. Two clients at the same 
 ```
 
 - `replace` names one part of an item: `signature`, `body`, `docs`, `examples`, or `item` for the whole thing. Nothing else is replaceable.
+- **A subtree is a canonical node** ([decision 0007](decisions/0007-a-patch-carries-canonical-subtrees.md)): the object [grammar.md](grammar.md) §7 lists, its keys in §7's order, read as JSON — the same bytes whose hash is the digest an edit expects, so a client can compute it without a second encoding. `signature` is the item's interface keys for its kind, `body` is the node that holds its body, `docs` is an array of strings, and `examples` is an array of example objects. `append` adds to the end of `examples` and to nothing else, and a part an item does not have — `body` on a `primitive` — is not replaceable.
+- **An unknown key in a subtree is refused, not ignored.** §10 lets a client ignore fields it does not know in a response, where the toolchain may be newer; a request is the other direction, and applying a node while dropping what it did not understand would apply a patch the client did not write.
 - There is **no text edit operation**. The printer's output is not an input. A client holding text converts it to a tree first, with `op: "parse"`, and is told where the conversion was not exact.
-- Response: the new revision, the digest each edit produced, and — if any edit was rejected — the per-edit rejection with a code and the current state of the items involved.
+- Response: the new revision, the digest each edit produced, and — if any edit was rejected — one rejection per edit, with a code from the `5xxx` class ([diagnostics.md](diagnostics.md) §3), the edit it came from, and `current`: the item as it is now, in canonical form, so a client can retry without re-reading.
+- **A rejected patch changes nothing.** No edit is applied, no record is registered, and the revision is the one the request carried. A patch resent under the same `request_id` returns the first response and applies nothing a second time.
 
 ## 5. Checking
 
@@ -216,7 +219,5 @@ Traceability lives here, not in the language: the commit message references the 
 
 ## 11. Not yet specified
 
-- **The replacement language of §4** — how `with` and `append` encode a subtree. Depends on the grammar, and on deciding whether the wire format is JSON or CBOR (§5 of the design's open questions touches the same choice).
-- **Tree serialization on the wire** — JSON for readability now, with a canonical byte encoding defined before anything hashes a tree the clients did not produce.
 - **Sharing a cache between machines**, as opposed to between processes on one machine. The cache key is specified so this becomes a transport problem, not a design one.
 - **The behavior of `serve` when two clients disagree about `contract`**, beyond refusing the older one.

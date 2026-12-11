@@ -28,7 +28,8 @@ WARP-E0132
 | `2xxx` | Values: ownership, literals, arithmetic, indexing, ranges | [model.md](model.md) §2–§3, [types.md](types.md) §7 |
 | `3xxx` | Declarations, modules, visibility, generics | [types.md](types.md) §4–§6, §10 |
 | `4xxx` | Contracts, examples, instructions, skills | [contract §2.1](toolchain-api.md), [model.md](model.md) §10 |
-| `5xxx`–`9xxx` | Unallocated | — |
+| `5xxx` | A request the toolchain refused | [toolchain-api.md](toolchain-api.md) §4, [decision 0007](decisions/0007-a-patch-carries-canonical-subtrees.md) |
+| `6xxx`–`9xxx` | Unallocated | — |
 
 The digits are drawn from the class, not from the order codes were minted in: `E0412` is the twelfth problem in the contracts and instructions class, not the four-hundred-and-twelfth diagnostic overall. That is why codes already allocated out of sequence — `E0101`, `E0132`, `E0412` — keep their numbers rather than being renumbered into a tidy run. Renumbering is a breaking change and tidiness is not a reason.
 
@@ -70,6 +71,12 @@ Every code in use, with the one condition that produces it, the template whose n
 | `E0303` | `module-path-mismatch` | A file's `module` item does not equal its derived path | rewrite the declaration, or move the file where one is determined | [types](types.md) §10, [files](files.md) §2 |
 | `E0304` | `private-item` | A name resolves to an item not visible from the referring module | add `pub`, when both are in one package | [types](types.md) §10 |
 | `E0412` | `unresolved-instruction-reference` | An `instruction` or `skill` names an item that does not exist | from the change record, when the referent can be identified | [contract](toolchain-api.md) §2.1 |
+| `E0501` | `unknown-item` | A patch edits an ID no item in the package has | none | [contract](toolchain-api.md) §4 |
+| `E0502` | `expectation-mismatch` | An edit's `expect` is not the digest the target item has now | none: the client retries from `current` | [contract](toolchain-api.md) §3 |
+| `E0503` | `not-replaceable` | An edit replaces a part the item's kind does not have, or appends to one | none | [decision 0007](decisions/0007-a-patch-carries-canonical-subtrees.md) |
+| `E0504` | `malformed-subtree` | A subtree is not the shape its part has: an unknown key, a missing one, or the wrong kind of value | none | [decision 0007](decisions/0007-a-patch-carries-canonical-subtrees.md) |
+| `E0505` | `name-in-use` | A new item's kind and name are already taken in its module by an item that is not retired | none | [identity](identity.md) §3 |
+| `E0506` | `module-has-no-tree` | An edit's target module could not be read into a tree, so no edit to it can be applied | none | [files](files.md) §5 |
 | `W0001` | `no-evidence-for-public-item` | A `pub` item has neither doc text nor an `example` | add either | [syntax](syntax.md) R12 |
 
 ## 4. What every row fixes, and what a new code owes
