@@ -241,28 +241,118 @@ pattern_list= pattern , { "," , pattern }
 
 The canonical tree of a file is its items in source order. The tree holds no source text, no spans, and no formatting: spans are recomputed from the printed form, which is what makes the diagnostic span convention in [contract §6](toolchain-api.md) implementable.
 
-| Node | Fields, in this order |
-| --- | --- |
-| `file` | `module`, `items` |
+**A node is an object.** Every node is a JSON object whose keys the tables below list in order. A node that can be one of several carries `kind` first, and its value is the node's name in its table — `fn`, `int`, `ref_mut`. Every item, statement, expression, pattern, type, and pattern literal is written that way. Two alternations carry no `kind`, because the one key each of them has already names the alternative: a type parameter is `{"lifetime": …}` or `{"type": …}`, and a string part is `{"text": …}` or `{"expr": …}`. Every other node has one production and no `kind`: its position in the tree says what it is.
 
-Every row that prints a line owns the remark at the end of it (§2.1, [decision 0006](decisions/0006-a-remark-belongs-to-the-node-it-ends.md)): `remark` is the line the node starts on, `close_remark` the line its closing brace sits on, and a block's `value_remark` the line its trailing expression sits on. Absent when there is none.
+**Every key is always present.** A part the source does not have is `null`; a list with nothing in it is `[]`. No key is ever left out, so "keys in the order the table lists them" is checkable without knowing which parts a tree happens to carry.
 
-| `fn` | `public`, `name`, `type_params`, `params`, `returns`, `effects`, `requires`, `ensures`, `body`, `examples`, `doc`, `remark` |
-| `type` | `public`, `name`, `type_params`, `struct`, `variants`, `doc`, `remark`, `close_remark` |
-| `variant` | `name`, `fields`, `remark` |
-| `field` | `name`, `ty`, `remark` |
-| `error` | `public`, `name`, `fields`, `doc`, `remark`, `close_remark` |
-| `const` | `public`, `name`, `ty`, `value`, `doc`, `remark` |
-| `primitive` | `public`, `name`, `type_params`, `params`, `returns`, `effects`, `doc`, `remark` |
-| `example` | `name`, `body`, `remark`, `close_remark` — an example is a part of the item above it, not an item of its own, so it has no ID |
-| `instruction` | `name`, `for`, `text`, `remark`, `close_remark` |
-| `skill` | `name`, `for`, `text`, `remark`, `close_remark` |
-| `param` | `name`, `ty` |
-| `match arm` | `pattern`, `value`, `remark` |
-| statements | each of `let` (`mutable`, `name`, `ty`, `value`), `assign`, `return`, `break`, `continue`, `expr_stmt`, and each carries `remark` |
-| expressions | `int`, `float`, `string` (`parts`), `bool`, `name`, `path`, `call`, `index`, `field`, `tuple_index`, `try`, `and`, `or`, `not`, `neg`, `borrow`, `borrow_mut`, `deref`, `binary` (`op`, `left`, `right`), `block` (`statements`, `value`, `value_remark`, `remark`), `if`, `while`, `for`, `match`, `struct_lit`, `error_lit`, `tuple`, `unit` |
-| patterns | `wild`, `lit`, `bind`, `variant`, `tuple` |
-| types | `prim`, `named` (`path`, `args`), `ref`, `ref_mut`, `tuple`, `unit`, `fn`, `union` |
+**Values.** A `boolean` is `true` or `false`; a `string` is the text with its escapes resolved and no delimiters — a doc line without its `//`, a remark or a `text` without its `//` or quotes, an example's `name` without its quotes; an `integer` is a JSON number; a list is in source order, top to bottom for doc text. A module path is an array of its segments: `module a::b` is `["a", "b"]`, and a type's or a name's path is written the same way. A lifetime is written with its `'`, as in `"'a"`.
+
+| Node | `kind` | Keys after `kind`, in this order |
+| --- | --- | --- |
+| `file` | — | `module` (module path), `items` (items, source order) |
+| `fn` | `"fn"` | `public` (boolean), `name` (string), `type_params` (type parameters), `params` (parameters), `returns` (a type), `effects` (effect names, source order), `requires` (an expression or `null`), `ensures` (an expression or `null`), `body` (a block), `examples` (examples), `doc` (strings), `remark` (string or `null`) |
+| `type` | `"type"` | `public` (boolean), `name` (string), `type_params` (type parameters), `fields` (fields), `variants` (variants), `examples` (examples), `doc` (strings), `remark` (string or `null`), `close_remark` (string or `null`) |
+| `error` | `"error"` | `public` (boolean), `name` (string), `fields` (fields), `examples` (examples), `doc` (strings), `remark` (string or `null`), `close_remark` (string or `null`) |
+| `const` | `"const"` | `public` (boolean), `name` (string), `ty` (a type), `value` (an expression), `examples` (examples), `doc` (strings), `remark` (string or `null`) |
+| `primitive` | `"primitive"` | `public` (boolean), `name` (string), `type_params` (type parameters), `params` (parameters), `returns` (a type), `effects` (effect names, source order), `examples` (examples), `doc` (strings), `remark` (string or `null`) |
+| `instruction` | `"instruction"` | `name` (string), `for` (strings — the items it governs, `[]` for the whole module), `text` (string), `remark` (string or `null`), `close_remark` (string or `null`) |
+| `skill` | `"skill"` | `name` (string), `for` (strings, at least one), `text` (string), `remark` (string or `null`), `close_remark` (string or `null`) |
+| `example` | — | `name` (string), `body` (a block), `remark` (string or `null`), `close_remark` (string or `null`) |
+
+- An item's `kind` is its row's name, and `fn` and `primitive` stay apart: the body and the contract clauses are what the difference is. An `example` is a part of the item above it (§2.1, R12), never a member of `items`.
+- **Exactly one of `type`'s `fields` and `variants` is non-empty**, and a type with an empty body has both empty, which is a struct with no fields. There is no `struct` key: a struct is the type whose `variants` is empty, so a boolean would restate what the two lists already say, and a row that had one would leave a struct's fields with no key to be written under.
+- **`examples` is present on every item that can own one**, which is every item except `instruction` and `skill` (§2.1, `WARP-E0006`); it is `[]` when none follows the item.
+- An effect name is `io`, `net`, or `rand`; `effects` is `[]` when no clause is written, because omitting the clause means no effects (§2).
+- `const` has no `close_remark`: its value ends its line and no brace follows it.
+
+Every row that prints a line owns the remark at the end of it (§2.1, [decision 0006](decisions/0006-a-remark-belongs-to-the-node-it-ends.md)): `remark` is the text of the remark at the end of the line the node starts on, `close_remark` the text at the end of the line its closing brace sits on, and a block's `value_remark` the text at the end of the line its trailing expression sits on. Each is `null` when there is none.
+
+| Node | `kind` | Keys after `kind`, in this order |
+| --- | --- | --- |
+| `param` | — | `name` (string), `ty` (a type) |
+| `field` | — | `name` (string), `ty` (a type), `remark` (string or `null`) |
+| `variant` | — | `name` (string), `fields` (fields — `[]` for a variant that carries none), `remark` (string or `null`) |
+| `arm` | — | `pattern` (a pattern), `value` (an expression), `remark` (string or `null`) |
+| `field pattern` | — | `name` (string), `pattern` (a pattern or `null` — `null` when the field is bound by its own name) |
+| `field init` | — | `name` (string), `value` (an expression) |
+| `block` | — | `statements` (statements, source order), `value` (an expression or `null`), `value_remark` (string or `null`), `remark` (string or `null`) |
+| `type parameter` | — | `lifetime` (string, with its `'`) |
+| `type parameter` | — | `type` (string) |
+| `string part` | — | `text` (string — the literal text between interpolations) |
+| `string part` | — | `expr` (an expression) |
+
+- A block is the object a `body`, a `then` and a `block` key hold. The `block` expression above reaches it through its one key, so the node carries no `kind` and has one shape everywhere it appears.
+- A type parameter and a string part are the two nodes written as an object with one key, so their table rows give one shape each.
+
+| Node | `kind` | Keys after `kind`, in this order |
+| --- | --- | --- |
+| `let` | `"let"` | `mutable` (boolean), `name` (string), `ty` (a type or `null` — `null` when the source gives none), `value` (an expression), `remark` (string or `null`) |
+| `assign` | `"assign"` | `target` (an expression), `value` (an expression), `remark` (string or `null`) |
+| `expr` | `"expr"` | `value` (an expression), `remark` (string or `null`) |
+| `return` | `"return"` | `value` (an expression or `null`), `remark` (string or `null`) |
+| `break` | `"break"` | `remark` (string or `null`) |
+| `continue` | `"continue"` | `remark` (string or `null`) |
+
+- The statement kinds are §4's productions with `_statement` dropped: `let`, `assign`, `expr`, `return`, `break`, `continue`. `expr_stmt` is not a second spelling of `expr`; there is one name for each production.
+
+| Node | `kind` | Keys after `kind`, in this order |
+| --- | --- | --- |
+| `int` | `"int"` | `value` (integer) |
+| `float` | `"float"` | `value` (a number) |
+| `string` | `"string"` | `parts` (string parts, source order) |
+| `bool` | `"bool"` | `value` (boolean) |
+| `name` | `"name"` | `name` (string — one segment) |
+| `path` | `"path"` | `path` (module path — two or more segments) |
+| `call` | `"call"` | `callee` (an expression), `type_args` (types, `[]` when none are written), `args` (expressions, source order) |
+| `index` | `"index"` | `base` (an expression), `index` (an expression) |
+| `field` | `"field"` | `base` (an expression), `name` (string) |
+| `tuple_index` | `"tuple_index"` | `base` (an expression), `index` (integer) |
+| `try` | `"try"` | `value` (an expression) |
+| `not` | `"not"` | `value` (an expression) |
+| `neg` | `"neg"` | `value` (an expression) |
+| `borrow` | `"borrow"` | `value` (an expression) |
+| `borrow_mut` | `"borrow_mut"` | `value` (an expression) |
+| `deref` | `"deref"` | `value` (an expression) |
+| `and` | `"and"` | `left` (an expression), `right` (an expression) |
+| `or` | `"or"` | `left` (an expression), `right` (an expression) |
+| `binary` | `"binary"` | `op` (string, the operator as written), `left` (an expression), `right` (an expression) |
+| `cast` | `"cast"` | `value` (an expression), `ty` (a type that is not a union — a cast's target is one atom) |
+| `block` | `"block"` | `block` (a block) |
+| `if` | `"if"` | `condition` (an expression), `then` (a block), `otherwise` (an expression or `null` — an `else if` is an `if` here) |
+| `while` | `"while"` | `condition` (an expression), `body` (a block) |
+| `for` | `"for"` | `pattern` (a pattern), `iterable` (an expression), `body` (a block) |
+| `match` | `"match"` | `scrutinee` (an expression), `arms` (arms, source order) |
+| `struct_lit` | `"struct_lit"` | `name` (string), `fields` (field inits, source order) |
+| `error_lit` | `"error_lit"` | `name` (string), `fields` (field inits, source order — `[]` when the braces are absent, which is what makes `error E {}` and `error E` one tree) |
+| `tuple` | `"tuple"` | `items` (expressions) |
+| `unit` | `"unit"` | — |
+
+- `binary`'s `op` is one of `|`, `^`, `&`, `==`, `!=`, `<`, `<=`, `>`, `>=`, `<<`, `>>`, `+`, `-`, `*`, `/`, `%`. `&&` and `||` are not among them: they are the `and` and `or` nodes and carry no `op`.
+- `name` and `path` are one production split by its length — a bare identifier is a one-segment `path` in §5, and it is written `name`. A `path` node with one segment is not a tree.
+- A block expression wraps the block node instead of restating its keys, so a block has one shape wherever it appears: `{"kind": "block", "block": {…}}` in expression position, and the block itself as an item's `body`, an `if`'s `then`, a `while`'s or `for`'s `body`, or an example's `body`.
+
+| Node | `kind` | Keys after `kind`, in this order |
+| --- | --- | --- |
+| `wild` | `"wild"` | — |
+| `lit` | `"lit"` | `value` (a literal) |
+| `bind` | `"bind"` | `name` (string) |
+| `variant` | `"variant"` | `name` (string), `fields` (`null` when the pattern names no fields, otherwise field patterns, source order) |
+| `tuple` | `"tuple"` | `items` (patterns) |
+
+- A literal is a node of its own: `{"kind": "int", "value": 1}`, `{"kind": "float", "value": …}`, `{"kind": "string", "value": …}`, or `{"kind": "bool", "value": …}` — the four shapes a literal has in expression position. A pattern's string literal has no interpolation (§6), so its `value` is one string.
+
+| Node | `kind` | Keys after `kind`, in this order |
+| --- | --- | --- |
+| `prim` | `"prim"` | `name` (string — `Bool`, `Int`, `U32`, `F64`, `String`, or `Bytes`) |
+| `named` | `"named"` | `path` (module path), `args` (types, `[]` when none are written) |
+| `ref` | `"ref"` | `lifetime` (string or `null`), `ty` (a type) |
+| `ref_mut` | `"ref_mut"` | `lifetime` (string or `null`), `ty` (a type) |
+| `tuple` | `"tuple"` | `items` (types) |
+| `unit` | `"unit"` | — |
+| `fn` | `"fn"` | `params` (types), `returns` (a type) |
+| `union` | `"union"` | `arms` (types, source order) |
+
+- A named type always carries its path, even when it is one segment: `Header` is `{"kind": "named", "path": ["Header"], "args": []}`.
 
 **Canonical serialization.** The tree is written as JSON: UTF-8, no whitespace, keys in the order the table lists them, arrays in source order, integers as JSON numbers, and strings with `"` and `\` escaped and every control character as `\u00XX`. Nothing else is in the object — no name IDs, no hashes, no source offsets. [identity.md](identity.md) hashes exactly these bytes, so this paragraph decides every digest the contract mentions.
 
