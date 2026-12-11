@@ -111,7 +111,7 @@ That is the whole comment rule. It exists so that comments round-trip, which a p
 
 ```
 ty          = atom_ty , ( "|" , atom_ty )*
-atom_ty     = "&" , "mut"? , atom_ty
+atom_ty     = "&" , LIFETIME? , "mut"? , atom_ty
             | "fn" , "(" , ty_list? , ")" , "->" , ty
             | primitive | tuple_ty | "(" , ")"
             | TYPE_IDENT , type_args?
@@ -124,7 +124,8 @@ primitive   = "Bool" | "Int" | "U32" | "F64" | "String" | "Bytes"
 
 - `&` binds tighter than `|`, so `&Bytes | BadMagic` is a union of a reference and an error case. The return type of a `fn` type runs to the end of the type, so `fn(A) -> T | E` is a function returning a union; parenthesize the `fn` type to put a union around it.
 - `()` is the unit type; `(A,)` is the one-element tuple.
-- Lifetimes are declared with the type parameters and elided in a type position where Rust's elision rules apply ([model.md](model.md) §4). A reference that needs its lifetime writes it as a type argument: `&'a Bytes` is written `&Bytes` with `'a` in the item's `type_params`, and a declared type holding one is `Header<'src>`.
+- A reference may name its lifetime: `&'a Bytes`, `&'a mut List<T>`. Elision supplies it wherever Rust's three rules decide ([model.md](model.md) §4), so most references are written `&Bytes` and need no lifetime at all.
+- Lifetimes are declared in `type_params` alongside type parameters: `fn first<'a, T>(l: &'a List<T>) -> &'a T`, and `type Header<'src> { text: &'src String }` used as `Header<'src>`.
 
 ## 4. Statements and blocks
 
