@@ -122,6 +122,8 @@ The options, and what each costs:
 
 Recommendation: the evaluator first, over a backend-neutral IR, with Cranelift as the first native target and LLVM only if benchmark results demand it. The order matters more than the target, because the contract is the product.
 
+This section is about `warpc`'s eventual backend. The bootstrap compiler is a separate artifact with its own, smaller requirement — enough Warp to run `warpc` — and which backend it needs is the subject of [decision 0001](decisions/0001-bootstrap-compiler-in-rust.md).
+
 ## 7. How we will know it works
 
 Five hypotheses, each with a metric that can be measured on existing languages today:

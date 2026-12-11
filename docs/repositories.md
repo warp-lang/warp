@@ -1,44 +1,51 @@
-# How the two repositories work
+# How the repositories work
 
 **Status:** draft for review.
 
-`warp` holds the specification and `warpc` holds the compiler. This document defines how work moves between them, what a merge requires, and where a decision is recorded. It is deliberately short: every rule here is one that is expensive to change once code exists in both repositories, and little else earns a place in it.
+`warp` holds the specification, `warpboot` holds the Rust bootstrap compiler, and `warpc` holds the compiler written in Warp ([decision 0001](decisions/0001-bootstrap-compiler-in-rust.md)). This document defines how work moves between them, what a merge requires, and where a decision is recorded. It is deliberately short: every rule here is one that is expensive to change once code exists in more than one repository, and little else earns a place in it.
 
 ## 1. What lives where
 
-| `warp` | `warpc` |
-| --- | --- |
-| The design, the syntax rules, the toolchain contract | The implementation of that contract |
-| The example and test corpus (§4) | The checks that run the corpus |
-| Decision records (§6) | The build, and unit tests of its own components |
+| `warp` | `warpboot` | `warpc` |
+| --- | --- | --- |
+| The design, the syntax rules, the toolchain contract | The contract, implemented in Rust for the subset `warpc` needs | The contract, implemented in Warp |
+| The example and test corpus (§4) | Runs the corpus | Runs the corpus once it self-hosts |
+| Decision records (§6) | — | — |
 
-The specification is upstream. A `warpc` behavior the specification does not describe is a bug in one of the two; when it is not obvious which, the issue goes against the specification, because that is where the answer has to be written down before it is implemented.
+The specification is upstream. A compiler behavior the specification does not describe is a bug in one of the three; when it is not obvious which, the issue goes against the specification, because that is where the answer has to be written down before it is implemented.
 
 ## 2. One change, one repository, one issue, one PR
 
-A change that needs both a specification edit and a compiler edit is **two issues and two PRs**: the specification first, merged, then the compiler PR that names it. Neither bundles the other's work.
+A change that needs a specification edit and a compiler edit is **one issue and one PR per repository**: the specification first, merged, then the compiler PR that names it. Neither bundles the other's work, and a change needed in both compilers is two more.
 
 The reason is not tidiness. The contract is only stable if the implementation cannot drift from it silently, and the only way to guarantee that is for the specification text to exist before the code that implements it — reviewed as a specification, with its consequences visible. A single PR touching both lets the implementation define the spec by accident, which is the exact outcome the [design](design.md) exists to prevent.
 
-## 3. How `warpc` consumes the specification
+## 3. How the compilers consume the specification
 
-`warpc` records the `warp` commit it implements against in `SPEC.lock`: one line, the SHA. CI checks out `warp` at that commit and runs the corpus (§4) and the contract tests against it.
+Each compiler records the `warp` commit it implements against in `SPEC.lock`: one line, the SHA. CI checks out `warp` at that commit and runs the corpus (§4) and the contract tests against it.
 
-- A `warpc` change that depends on a specification change bumps `SPEC.lock` in the same PR, and that PR says which `warp` PR it depends on.
+- A compiler change that depends on a specification change bumps `SPEC.lock` in the same PR, and that PR says which `warp` PR it depends on.
 - Nothing is vendored and there is no submodule: one source of truth, and the pin is visible in the review.
 - Moving the pin for any other reason is its own issue and its own PR, so a spec change never arrives as a side effect of an unrelated compiler change.
 
 ## 4. The corpus
 
-Examples and tests live in `warp`, under `examples/` (programs that must check) and `tests/` (programs together with the diagnostics they must produce). They are the acceptance test for both repositories.
+Examples and tests live in `warp`, under `examples/` (programs that must check) and `tests/` (programs together with the diagnostics they must produce). They are the acceptance test for every repository.
 
 - A corpus case and the behavior it demands land together, in one PR.
 - `warpc` never adds a case to the corpus the specification does not describe. If the case is right and the spec is silent, the spec changes first (§2).
-- `warpc`'s own tests are for `warpc`: components in isolation, and the contract's objects — diagnostics, summaries — compared exactly, because §6 of the contract makes them an interface rather than text.
+- A compiler's own tests are for that compiler: components in isolation, and the contract's objects — diagnostics, summaries — compared exactly, because §6 of the contract makes them an interface rather than text.
+
+**The parity rule.** While two implementations of the contract exist, both run the corpus and their contract objects are compared exactly: item for item, code for code, span for span, fix for fix. A difference is a bug in one of them, and which one is decided by the specification.
+
+- `warpboot` is the reference from the first corpus case until `warpc` passes corpus parity.
+- `warpc` is the reference after that; a bootstrap disagreement is then a bootstrap bug, and the bootstrap is frozen except for fixes that restore parity.
+
+This is the reason the contract compares objects rather than messages, and the reason a corpus case records its expected diagnostics rather than its expected output text.
 
 ## 5. Merging
 
-- **Required checks, identical in both repositories:** format, lint, build, test, and a docs link check. A check that exists in one repository and not the other is a bug in both.
+- **Required checks, identical in every repository:** format, lint, build, test, the parity run where a compiler exists, and a docs link check. A check that exists in one repository and not another is a bug in all of them.
 - **Squash merge**, one commit per PR, commit subject equal to the PR title. One issue, one commit, one change: the history stays bisectable by issue.
 - **No self-merge.** A human approves. An agent review may post findings and is never an approval.
 - **Stacks are allowed.** Each PR in a stack closes its own issue and never its parent's.
