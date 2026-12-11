@@ -35,12 +35,13 @@ A milestone is a unit of "done": it states what it delivers, the exit criteria a
 | 1 | `warpboot` | The lexer: tokens, `E0001`, `E0002`, `E0017`, `E0018`, wired into `check` |
 | 2 | `warp`, `warpboot` | The corpus of accepted and rejected programs, `warpboot corpus`, and a CI job that runs it at the pinned commit |
 | 3 | `warpboot` | The parser: every production of §2–§6, the tree's node shapes, seven more codes, and the truncated-token-stream property |
+| 4 | `warpboot` | The printer, totality, idempotence, `parse(print(t)) == t` over the corpus, and the `parse` operation |
 
-### 3.2 The next three
+### 3.2 The next two
 
 | Milestone | Repository | Delivers | Depends on |
 | --- | --- | --- | --- |
-| 4 | `warpboot` | The printer, and `parse(print(t)) == t` over the corpus | 3 |
+| 5 | `warpboot` | Identity, `patch`, revisions, and the structural merge check | 4 |
 | 5 | `warpboot` | Identity, `patch`, revisions, and the structural merge check | 4 |
 | 6 | `warpboot` | Checking: names, types, effects, contracts, examples, and the speed gate | 5 |
 
@@ -109,7 +110,7 @@ Two things milestone 3 deliberately leaves for later, each recorded in `warp`:
 
 #### Milestone 4 — the printer
 
-**Status:** `planned`. **Repository:** `warpboot`.
+**Status:** `done`. **Repository:** `warpboot`.
 
 **Goal:** the printed form stops being an aspiration. Design Q1 stores text in git, derives the tree on every read, and calls the two equivalent — which is true only once the printer is total, idempotent, and an inverse of the parser.
 
@@ -129,6 +130,12 @@ Two things milestone 3 deliberately leaves for later, each recorded in `warp`:
 **Depends on:** milestone 3 — there is nothing to print without a tree.
 
 **Does not do:** a `fmt` command on the CLI (the contract has no such operation, and adding one is a contract change before it is a need), or text edits of any kind; patches are structural, and [decision 0005](decisions/0005-a-span-names-an-item-or-a-file.md) is about the shape a span takes rather than an editing surface.
+
+**How it landed.** The printer is [warpboot#25](https://github.com/warp-lang/warpboot/pull/25): every node of §7 printed by the rules of §8, parentheses restored where precedence needs them and nowhere else, and `parse_text` as the contract's `parse` operation. The three properties run over the pinned corpus as CI steps. The fourth criterion is a test rather than a claim: it mutates canonical text four ways — a wrapped line, a missing space, a hexadecimal number, `else` on its own line — and asserts the printer cannot give the mutation back, because a tree round trip is blind to exactly those.
+
+Writing the printer found a parser bug on its first round trip: `try` took a unary operand, so `try g() + 1` parsed as `(try g()) + 1` while §5 makes `try` apply to the whole expression to its right. Fixed, with a test that pins the shape. That is the second defect the next milestone found in the previous one, which is the argument for building the acceptance test first.
+
+One gap this milestone makes visible and does not close: §7 gives an item a `remarks` list with no anchor to a line, while §8 requires a remark to print at the end of *its* line, so two programs that differ only in which line a remark ended hash and print the same. [warp#85](https://github.com/warp-lang/warp/issues/85) puts three resolutions to a decision; until one is taken, the printer joins an item's remarks on its body's last line and no corpus case has a remark.
 
 #### Milestone 5 — identity, patches, and the merge check
 
@@ -182,9 +189,9 @@ Two things milestone 3 deliberately leaves for later, each recorded in `warp`:
 
 **Does not do:** evaluation (the next milestone), which is where contracts are actually enforced at run time rather than typed.
 
-### 3.4 After the three
+### 3.4 After the two
 
-Evaluation and `std`; `warpc`'s first module in Warp; corpus parity; `warpc` building itself. Listed here rather than defined, because each depends on what the three before it discover — in particular on the evaluator speed gate, which decides whether the bootstrap needs a backend before `warpc` is large rather than after.
+Evaluation and `std`; `warpc`'s first module in Warp; corpus parity; `warpc` building itself. Listed here rather than defined, because each depends on what the two before it discover — in particular on the evaluator speed gate, which decides whether the bootstrap needs a backend before `warpc` is large rather than after.
 
 ## 4. Planned, with no version yet
 
