@@ -1,0 +1,99 @@
+# Diagnostics
+
+**Status:** draft for review. Allocates the codes the specification has been using, fixes what a code means, and names the templates the contract compares.
+
+§6 of the [contract](toolchain-api.md) makes a diagnostic an interface: a stable code, a stable template, parameters rather than prose. The documents behind it have been minting codes as they needed one — twenty-eight are referenced across the specification — and nothing says which code means what, which of them carries a fix, or what its template is called. That is the last thing two implementations need in common, because the parity rule compares code for code and template for template.
+
+## 1. The shape of a code
+
+```
+WARP-E0132
+     | |
+     | 132  the number, inside its class
+     W|E|N  warning, error, or note
+```
+
+- The prefix is `WARP-`; the class letter is `W`, `E`, or `N`; the number is four digits.
+- **Numbers are append-only and never reused.** A retired number stays retired; reusing one for a different problem is a breaking change to the contract ([§10](toolchain-api.md)).
+- **Changing when a code fires, or what it means, is breaking** and renumbers nothing. It is recorded on the issue and in the PR.
+- A warning that a later version promotes to an error keeps its number and moves class: `WARP-W1101` becomes `WARP-E1101`. The digits identify the problem; the letter identifies, today, whether it blocks.
+- A note that appears alone is a bug in the implementation, not a use of the contract ([§6](toolchain-api.md)).
+
+## 2. The classes
+
+| Digits | Class | Documents |
+| --- | --- | --- |
+| `0xxx` | The file, the lexer, and the syntax tree | [files.md](files.md), [grammar.md](grammar.md) |
+| `1xxx` | Names, types, and effects | [types.md](types.md), [model.md](model.md) §9 |
+| `2xxx` | Values: ownership, literals, arithmetic, indexing, ranges | [model.md](model.md) §2–§3, [types.md](types.md) §7 |
+| `3xxx` | Declarations, modules, visibility, generics | [types.md](types.md) §4–§6, §10 |
+| `4xxx` | Contracts, examples, instructions, skills | [contract §2.1](toolchain-api.md), [model.md](model.md) §10 |
+| `5xxx`–`9xxx` | Unallocated | — |
+
+The digits are drawn from the class, not from the order codes were minted in: `E0412` is the twelfth problem in the contracts and instructions class, not the four-hundred-and-twelfth diagnostic overall. That is why codes already allocated out of sequence — `E0101`, `E0132`, `E0412` — keep their numbers rather than being renumbered into a tidy run. Renumbering is a breaking change and tidiness is not a reason.
+
+## 3. The catalog
+
+Every code in use, with the one condition that produces it, the template whose name appears in `message.template`, whether a fix is offered, and the document that governs it.
+
+| Code | Template | Fires when | Fix | Governed by |
+| --- | --- | --- | --- | --- |
+| `E0001` | `bad-escape` | A backslash in a string is followed by a character that is not an escape | none | [grammar](grammar.md) §1 |
+| `E0002` | `unexpected-semicolon` | A `;` appears where a statement ends | remove it | [grammar](grammar.md) §1 |
+| `E0003` | `misplaced-comment` | A `//` line is neither doc text above an item nor a remark at the end of a line | move it to one of those places | [grammar](grammar.md) §2.1 |
+| `E0004` | `empty-effect-set` | `effect {}` is written | remove the clause | [grammar](grammar.md) §2 |
+| `E0005` | `mixed-type-body` | One `type` body holds both `name: Type` fields and variants | none | [grammar](grammar.md) §2 |
+| `E0006` | `orphan-example` | An `example` has no item above it | none | [grammar](grammar.md) §2 |
+| `E0007` | `chained-comparison` | `a < b < c`, a comparison whose operand is a comparison | parenthesize | [grammar](grammar.md) §5 |
+| `E0008` | `missing-body` | A `fn` has no block and is not written `primitive` | add `{}`, or write `primitive` | [grammar](grammar.md) §2 |
+| `E0009` | `not-utf8` | A source file is not valid UTF-8 | none | [files](files.md) §1 |
+| `E0010` | `byte-order-mark` | A file begins with a byte order mark | remove it | [files](files.md) §1 |
+| `E0011` | `missing-final-newline` | A file's last line does not end with `\n` | add it | [files](files.md) §1 |
+| `E0012` | `invalid-character` | A `\r` not followed by `\n`, or another control character, outside a string and a comment | none | [files](files.md) §1 |
+| `E0013` | `bad-file-name` | A file name is not a lower-case identifier path | rename the file (reported, not applied) | [files](files.md) §2 |
+| `E0014` | `duplicate-module` | Two files derive one module path | none | [files](files.md) §2 |
+| `E0015` | `unknown-manifest-key` | `warp.toml` has a key that is not `name` | remove the key | [files](files.md) §3 |
+| `E0016` | `missing-module-declaration` | A file is empty or has no `module` item | add the declaration | [files](files.md) §5 |
+| `E0101` | `type-mismatch` | An expression's type is not the type its position requires; carries `types.expected` and `types.found` | insert a cast, where the two types are numeric or the difference is a literal's type | [types](types.md) §7, §9 |
+| `E0132` | `effect-not-declared` | A body calls a function whose effects are not a subset of its own; carries `effect` and `callee` | add the effect to the signature | [model](model.md) §9 |
+| `E0201` | `use-after-move` | A moved value is used again | insert `clone(…)` | [model](model.md) §2 |
+| `E0202` | `partial-move` | A field is moved out of a value | clone the field | [model](model.md) §2 |
+| `E0203` | `literal-out-of-range` | A literal does not fit the type its context gives it | none | [types](types.md) §7 |
+| `E0204` | `ambiguous-generic` | A call's generic arguments are inferable from neither its arguments nor its expected type | write `::<…>` | [types](types.md) §8 |
+| `E0205` | `slice-range` | A `slice_*` call's offsets are known to be out of range at check time | correct the offsets | [stdlib](stdlib.md) §2 |
+| `E0301` | `recursive-type` | A declared type contains itself without `List`, `Map`, or a reference between | none | [types](types.md) §4 |
+| `E0302` | `unhashable-key` | A `Map` key type is not structurally hashable | none | [types](types.md) §6 |
+| `E0303` | `module-path-mismatch` | A file's `module` item does not equal its derived path | rewrite the declaration, or move the file where one is determined | [types](types.md) §10, [files](files.md) §2 |
+| `E0304` | `private-item` | A name resolves to an item not visible from the referring module | add `pub`, when both are in one package | [types](types.md) §10 |
+| `E0412` | `unresolved-instruction-reference` | An `instruction` or `skill` names an item that does not exist | from the change record, when the referent can be identified | [contract](toolchain-api.md) §2.1 |
+| `W0001` | `no-evidence-for-public-item` | A `pub` item has neither doc text nor an `example` | add either | [syntax](syntax.md) R12 |
+
+## 4. What every row fixes, and what a new code owes
+
+A code is a promise in four parts, and a row that cannot fill all four is not ready:
+
+1. **One condition.** A code fires in exactly one situation. Two conditions that read alike are two codes — and, since the same mistake must always produce the same message, one condition is one code across every codepath.
+2. **A template name** that is unique to it and appears verbatim in `message.template`. Templates are kebab-case and named after the condition, not after the fix.
+3. **Parameters** that the template needs, named as the contract names them (`effect`, `callee`, `path`, `offset`), never a rendered sentence.
+4. **A fix, or a statement of why none can be guaranteed.** Contract §6 requires that applying a fix makes the diagnostic stop firing. A fix that cannot promise that is not offered, and the row says so rather than leaving the column blank.
+
+## 5. Adding a code
+
+- Its own issue, titled with its type, describing the condition and giving the smallest program that produces it.
+- The number comes from its class's next free slot. Numbers are never chosen for readability; a gap is normal.
+- If it is an error that a warning becomes, the digits are kept and only the letter changes.
+- The row lands in this table in the same PR as the behavior that first raises it, and the per-code page (§6) is written then too.
+
+## 6. Per-code pages
+
+Contract §6 puts a URL in every diagnostic: `https://github.com/warp-lang/warp/blob/main/docs/diagnostics/WARP-E0132.md`. Those pages do not exist yet, and every diagnostic emitted today would carry a broken link.
+
+- A page exists for every code in §3, before the code is shipped by any implementation.
+- A page holds: the condition, a minimal program that triggers it, the diagnostic object it produces, and — when a fix is offered — the program after the fix. That is the same information a corpus case holds, which is why the two land together ([corpus.md](corpus.md) §7).
+- The page is generated from the corpus case where one exists, so a page cannot drift from the behavior it documents. Until generation exists, the page is written by hand in the PR that adds the code and regenerated once the compiler can write it.
+
+## 7. Not catalogued yet
+
+- **Warnings beyond `W0001`.** Over-declaring an effect, unused locals, and unreachable `match` arms are candidates and each needs the issue that says what it is for. A warning nobody acts on is a diagnostic that trains agents to ignore the field.
+- **Runtime failures.** Overflow, a missing key, a violated contract, and stack exhaustion abort ([model.md](model.md) §8); they are not diagnostics, because they are outcomes rather than findings, and the contract's transport carries findings.
+- **The contract's own errors** — a malformed request, a version mismatch — are protocol failures with exit codes (§9 of the contract), not `WARP-` codes.

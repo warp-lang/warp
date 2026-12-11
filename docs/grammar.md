@@ -281,5 +281,5 @@ Anything the printer would otherwise have to choose — a blank line, a wrap, a 
 
 ## 9. What this document still owes
 
-- **The diagnostic codes.** The `WARP-E00xx` codes here reserve the syntax class only; which codes carry a machine-applicable fix is decided per code, and the catalog that allocates them is not written yet.
+- **The diagnostic codes.** The `WARP-E00xx` codes here belong to the syntax class, and [diagnostics.md](diagnostics.md) is the catalog that gives each one its condition, template, and fix. A new syntax diagnostic takes the next free number in `0xxx` and adds its row there.
 - **The corpus.** Every construct here needs a case in `examples/` and a rejected counterpart in `tests/`; the format is the corpus document's job, and the cases land with the constructs they cover.
