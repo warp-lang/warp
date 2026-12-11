@@ -15,12 +15,12 @@ Warp is a statically typed, compiled language designed to be written mostly by A
 
 | Read | What it covers |
 | --- | --- |
-| [docs/design.md](docs/design.md) | The claim, the eight guarantees behind it, and what each one costs. |
-| [docs/syntax.md](docs/syntax.md) | The syntax rules, the measurements behind them, and the surface in one screen. |
-| [docs/grammar.md](docs/grammar.md) | The grammar, the canonical tree, and the printer's rules. |
-| [docs/toolchain-api.md](docs/toolchain-api.md) | The contract an editor, a checker, and a compiler speak. |
-| [docs/corpus.md](docs/corpus.md) | How `examples/` and `tests/` are written, run, and compared. |
-| [docs/repositories.md](docs/repositories.md) | How this repository, `warpboot`, and `warpc` divide the work. |
+| The design | The claim, the eight guarantees behind it, and what each one costs, in [`docs/design.md`](docs/design.md). |
+| The syntax | The syntax rules, the measurements behind them, and the surface in one screen, in [`docs/syntax.md`](docs/syntax.md). |
+| The grammar | The grammar, the canonical tree, and the printer's rules, in [`docs/grammar.md`](docs/grammar.md). |
+| The toolchain contract | The contract an editor, a checker, and a compiler speak, in [`docs/toolchain-api.md`](docs/toolchain-api.md). |
+| The corpus | How `examples/` and `tests/` are written, run, and compared, in [`docs/corpus.md`](docs/corpus.md). |
+| How the repositories work | How this repository, `warpboot`, and `warpc` divide the work, in [`docs/repositories.md`](docs/repositories.md). |
 
 ## What changes
 
