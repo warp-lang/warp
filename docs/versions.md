@@ -31,14 +31,14 @@ The language is at **0.1.0**: everything in this repository is specified and not
 - **`MINOR` may break.** The design stage does not spend a major version on each change to a language nobody runs; it says so here rather than pretending increments are compatible.
 - **`1.0.0` is the first version that promises compatibility in the ordinary sense** — the first at which a program valid at `1.0.0` is valid at every `1.x.y`, and at which the contract's `1.x` is what a client can pin.
 
-The same applies to the contract, which is at `1.0.0` because it is a published interface even though no implementation ships yet.
+The contract does not get that latitude: it is at `2.0.0` because it is a published interface even though no implementation ships yet, and [decision 0005](decisions/0005-a-span-names-an-item-or-a-file.md) is the first change to pay for it — a shape change with no implementations and no clients still moved the major, rather than being excused as a pre-release edit.
 
 ## 4. Compatibility between the two
 
 Every contract version declares the language version it was cut against, and applies to that version and every later one:
 
 ```
-contract 1.0.0  requires language 0.1.0
+contract 2.0.0  requires language 0.1.0
 ```
 
 - A contract version applies to `requires` and **every language version after it**, until a later contract version says otherwise. A client pins the contract and never has to track the language.
@@ -65,7 +65,7 @@ The reason the versions are independent is this: the specification may describe 
 | Version | Where |
 | --- | --- |
 | Language | `VERSION` at the root of `warp`, one line: `0.1.0`. A compiler's language version is the commit its `SPEC.lock` names, so the file states what that commit holds. |
-| Contract | The header of [toolchain-api.md](toolchain-api.md): `**Contract:** 1.0.0`, and the `contract` field of every request and response. |
+| Contract | The header of [toolchain-api.md](toolchain-api.md): `**Contract:** 2.0.0`, and the `contract` field of every request and response. |
 
 - A change that moves a version moves it in the same PR that changes the behavior, and updates the roadmap row in the same PR.
 - `VERSION` is read by CI to check that a corpus case's `expected.json` names a contract version that exists ([corpus.md](corpus.md) §3).

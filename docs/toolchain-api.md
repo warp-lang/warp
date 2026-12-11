@@ -1,6 +1,6 @@
 # Toolchain API contract
 
-**Status:** draft for review. **Contract:** 1.0.0, cut against language 0.1.0 ([versions](versions.md)).
+**Status:** draft for review. **Contract:** 2.0.0, cut against language 0.1.0 ([versions](versions.md)).
 
 This is the interface between agents and the Warp toolchain. [The design](design.md) explains why it exists; this document says exactly what crosses it. `warpc` is written to satisfy this contract, and a client can be written against it before `warpc` exists. Where implementation and contract disagree, the contract wins until it is amended.
 
@@ -60,7 +60,7 @@ Every request carries the revision the client last saw. Two clients at the same 
 ```json
 {
   "op": "patch",
-  "contract": "1.0.0",
+  "contract": "2.0.0",
   "request_id": "a3f1c2d0",
   "revision": "sha256:1f0e...",
   "edits": [
@@ -92,7 +92,7 @@ Every request carries the revision the client last saw. Two clients at the same 
 ```json
 {
   "op": "check",
-  "contract": "1.0.0",
+  "contract": "2.0.0",
   "revision": "sha256:1f0e...",
   "only": ["w1:7k3q9r2mx8tb0c4vdh5n6s1pa"]
 }
@@ -100,7 +100,7 @@ Every request carries the revision the client last saw. Two clients at the same 
 
 ```json
 {
-  "contract": "1.0.0",
+  "contract": "2.0.0",
   "revision": "sha256:1f0e...",
   "status": "errors",
   "diagnostics": [ "... §6 ..." ],
@@ -141,9 +141,11 @@ Rules:
 
 - **Codes are stable and append-only.** `WARP-<W|E|N><four digits>`: warning, error, note. Retiring a code is allowed; reusing one for a different problem is not. Changing what a code means or when it fires is a breaking change to this contract.
 - **One template per code, parameters not prose.** The human sentence is rendered from the template by the toolchain, so the same mistake always produces the same sentence and tests can compare objects instead of strings.
-- **The span is exact** and given in item-relative offsets into the printed form, so it can be pointed at in an editor or a review comment.
+- **The span is exact**, and it names one of two places. The item case gives byte offsets into that item's printed form; the file case gives byte offsets into the file's normalized text ([files.md](files.md) §1), and into the raw bytes only when the file is not UTF-8. A span is one or the other, never both: `{"item": "w1:…", "from": 118, "to": 131}` or `{"file": "lexer/scan.warp", "from": 0, "to": 3}` ([decision 0005](decisions/0005-a-span-names-an-item-or-a-file.md)).
+- **`item` is present exactly when the span is an item's.** A diagnostic about a file has no item to name, because there is no tree yet, and absent is how it says so. A client must read `item` as optional rather than as always present.
 - **`types` appears only when the diagnosis is about types** — a mismatch, an unknown name, the wrong number of arguments. An effect error names the effect in `message.params` and carries no `types`, because an effect is not part of a type and a type's one rendering never contains one ([model.md](model.md) §9, [types.md](types.md) §9).
 - **`fix` is machine-applicable.** Applying every edit in a fix, against the revision the diagnostic was reported on, produces a tree for which that diagnostic no longer fires. A fix that cannot be guaranteed is not offered.
+- **A file-level diagnostic carries no fix.** The replacement language of §4 addresses items, so there is nothing a fix about a file could name; those repairs are reported by their code and made by hand. A fix is offered only where applying it can be promised.
 - **`severity: "error"` blocks.** `warning` does not, and `note` never appears alone.
 - **`related`** carries the other locations a reviewer needs (the callee, the declaration, the earlier definition), each with the same span shape.
 
@@ -153,7 +155,7 @@ This is what a reviewer reads. It is generated from the tree diff and the diagno
 
 ```json
 {
-  "contract": "1.0.0",
+  "contract": "2.0.0",
   "from": "sha256:1f0e...",
   "to": "sha256:44a1...",
   "items": [
@@ -206,7 +208,7 @@ Traceability lives here, not in the language: the commit message references the 
 
 ## 10. Versions
 
-- `contract` is a semantic version string, `"1.0.0"` today. Its parts mean what [versions.md](versions.md) §2 says: a `MAJOR` change breaks a client that worked, a `MINOR` change adds and removes nothing, and a `PATCH` changes no object at all.
+- `contract` is a semantic version string, `"2.0.0"` today. Its parts mean what [versions.md](versions.md) §2 says: a `MAJOR` change breaks a client that worked, a `MINOR` change adds and removes nothing, and a `PATCH` changes no object at all.
 - **Additions do not break clients.** A client must ignore unknown fields and unknown diagnostic codes rather than fail on them, which is what lets the contract add a field without coordinating with anyone.
 - **A client sends `contract` with every request.** The toolchain answers with the version it speaks and refuses a request whose major it does not speak, rather than guessing at a version it was not written for.
 - **A contract version declares the language version it was cut against** and applies to that version and every later one ([versions.md](versions.md) §4). A client pins the contract and never tracks the language.

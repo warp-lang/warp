@@ -53,18 +53,18 @@ warpc/
 
 ## 5. What a compiler must refuse
 
-Each of these is a byte-level or file-level diagnostic, and each carries a fix where one can be determined:
+Each of these is a byte-level or file-level diagnostic. None of them carries a machine-applicable fix, because a fix addresses an item's text and none of these conditions has an item yet ([decision 0005](decisions/0005-a-span-names-an-item-or-a-file.md)); each says in its message what to do:
 
 | Condition | Code | Fix |
 | --- | --- | --- |
 | Invalid UTF-8 | `WARP-E0009` | none; the bytes are not text |
-| Byte order mark | `WARP-E0010` | remove it |
-| No final newline | `WARP-E0011` | add it |
+| Byte order mark | `WARP-E0010` | none: a file-level diagnostic carries no fix ([contract §6](toolchain-api.md)) |
+| No final newline | `WARP-E0011` | none, for the same reason |
 | `\r` not before `\n`, or any other control character outside a string and a comment | `WARP-E0012` | none |
 | File name not a lower-case identifier path | `WARP-E0013` | rename the file |
 | Two files deriving one module path | `WARP-E0014` | none |
 | Unknown manifest key | `WARP-E0015` | remove the key |
-| Empty file, or one with no `module` declaration | `WARP-E0016` | add the declaration |
+| Empty file, or one with no `module` declaration | `WARP-E0016` | none, for the same reason |
 
 ## 6. Deliberately not defined
 

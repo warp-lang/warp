@@ -47,13 +47,13 @@ Every code in use, with the one condition that produces it, the template whose n
 | `E0007` | `chained-comparison` | `a < b < c`, a comparison whose operand is a comparison | parenthesize | [grammar](grammar.md) §5 |
 | `E0008` | `missing-body` | A `fn` has no block and is not written `primitive` | add `{}`, or write `primitive` | [grammar](grammar.md) §2 |
 | `E0009` | `not-utf8` | A source file is not valid UTF-8 | none | [files](files.md) §1 |
-| `E0010` | `byte-order-mark` | A file begins with a byte order mark | remove it | [files](files.md) §1 |
-| `E0011` | `missing-final-newline` | A file's last line does not end with `\n` | add it | [files](files.md) §1 |
+| `E0010` | `byte-order-mark` | A file begins with a byte order mark | none (file-level) | [files](files.md) §1 |
+| `E0011` | `missing-final-newline` | A file's last line does not end with `\n` | none (file-level) | [files](files.md) §1 |
 | `E0012` | `invalid-character` | A `\r` not followed by `\n`, or another control character, outside a string and a comment | none | [files](files.md) §1 |
-| `E0013` | `bad-file-name` | A file name is not a lower-case identifier path | rename the file (reported, not applied) | [files](files.md) §2 |
+| `E0013` | `bad-file-name` | A file name is not a lower-case identifier path | none: the repair is a rename, which is not a patch | [files](files.md) §2 |
 | `E0014` | `duplicate-module` | Two files derive one module path | none | [files](files.md) §2 |
 | `E0015` | `unknown-manifest-key` | `warp.toml` has a key that is not `name` | remove the key | [files](files.md) §3 |
-| `E0016` | `missing-module-declaration` | A file is empty or has no `module` item | add the declaration | [files](files.md) §5 |
+| `E0016` | `missing-module-declaration` | A file is empty or has no `module` item | none (file-level) | [files](files.md) §5 |
 | `E0101` | `type-mismatch` | An expression's type is not the type its position requires; carries `types.expected` and `types.found` | insert a cast, where the two types are numeric or the difference is a literal's type | [types](types.md) §7, §9 |
 | `E0132` | `effect-not-declared` | A body calls a function whose effects are not a subset of its own; carries `effect` and `callee` | add the effect to the signature | [model](model.md) §9 |
 | `E0201` | `use-after-move` | A moved value is used again | insert `clone(…)` | [model](model.md) §2 |
@@ -75,7 +75,7 @@ A code is a promise in four parts, and a row that cannot fill all four is not re
 1. **One condition.** A code fires in exactly one situation. Two conditions that read alike are two codes — and, since the same mistake must always produce the same message, one condition is one code across every codepath.
 2. **A template name** that is unique to it and appears verbatim in `message.template`. Templates are kebab-case and named after the condition, not after the fix.
 3. **Parameters** that the template needs, named as the contract names them (`effect`, `callee`, `path`, `offset`), never a rendered sentence.
-4. **A fix, or a statement of why none can be guaranteed.** Contract §6 requires that applying a fix makes the diagnostic stop firing. A fix that cannot promise that is not offered, and the row says so rather than leaving the column blank.
+4. **A fix, or a statement of why none can be guaranteed.** Contract §6 requires that applying a fix makes the diagnostic stop firing. A fix that cannot promise that is not offered, and the row says so rather than leaving the column blank. The eight `0xxx` codes all answer "none" for one reason: a fix addresses an item's text, and a file that failed before it became items has none ([decision 0005](decisions/0005-a-span-names-an-item-or-a-file.md)).
 
 ## 5. Adding a code
 
