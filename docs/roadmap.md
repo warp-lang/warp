@@ -33,12 +33,12 @@ A milestone is a unit of "done": it states what it delivers, the exit criteria a
 | --- | --- | --- |
 | 0 | `warpboot` | CLI, `serve` transport, the version handshake, `SPEC.lock`, CI |
 | 1 | `warpboot` | The lexer: tokens, `E0001`, `E0002`, `E0017`, `E0018`, wired into `check` |
+| 2 | `warp`, `warpboot` | The corpus of accepted and rejected programs, `warpboot corpus`, and a CI job that runs it at the pinned commit |
 
-### 3.2 The next five
+### 3.2 The next four
 
 | Milestone | Repository | Delivers | Depends on |
 | --- | --- | --- | --- |
-| 2 | `warp`, `warpboot` | The corpus, and the harness that runs it | 1 |
 | 3 | `warpboot` | The parser, and the tree's node shapes | 2 |
 | 4 | `warpboot` | The printer, and `parse(print(t)) == t` over the corpus | 3 |
 | 5 | `warpboot` | Identity, `patch`, revisions, and the structural merge check | 4 |
@@ -48,7 +48,7 @@ A milestone is a unit of "done": it states what it delivers, the exit criteria a
 
 #### Milestone 2 — the corpus
 
-**Status:** `in progress` — the cases are in `warp`; the harness is in `warpboot`. **Repositories:** `warp` for the cases, `warpboot` for the harness.
+**Status:** `done`. **Repositories:** `warp` for the cases, `warpboot` for the harness.
 
 **Goal:** the acceptance test exists before the thing it accepts, so that "round-trips over the corpus" means something when the printer first claims it.
 
@@ -67,6 +67,10 @@ A milestone is a unit of "done": it states what it delivers, the exit criteria a
 **Depends on:** milestone 1 — the harness compares what the compiler can produce, so the corpus grows with it.
 
 **Does not do:** parity (that needs a second compiler), the benchmark (a different repository), or fixing what the corpus finds — a case that finds a bug is a `BUG` issue against the code, not a change to the case.
+
+**How it landed.** The cases are [warp#76](https://github.com/warp-lang/warp/pull/76): five examples and nine tests, one per reachable code, with the eleven codes that need a parse or a package root named and explained in `tests/README.md`. The harness is [warpboot#17](https://github.com/warp-lang/warpboot/pull/17), and the job that keeps both honest is [warpboot#19](https://github.com/warp-lang/warpboot/pull/19): every push builds the compiler, checks out `warp` at `SPEC.lock`, and runs the corpus over `examples/` and `tests/`. The two exit criteria a CI run can check are the job's two steps; the third was checked by editing one field of one expected file, which failed with `diagnostics[0].span.from: expected 26, got 27`.
+
+The corpus cannot grow much until the parser does: eight of the eleven codes with no case are waiting for it, which is milestone 3's first delivery.
 
 #### Milestone 3 — the parser
 
@@ -169,9 +173,9 @@ A milestone is a unit of "done": it states what it delivers, the exit criteria a
 
 **Does not do:** evaluation (the next milestone), which is where contracts are actually enforced at run time rather than typed.
 
-### 3.4 After the five
+### 3.4 After the four
 
-Evaluation and `std`; `warpc`'s first module in Warp; corpus parity; `warpc` building itself. Listed here rather than defined, because each depends on what the five before it discover — in particular on the evaluator speed gate, which decides whether the bootstrap needs a backend before `warpc` is large rather than after.
+Evaluation and `std`; `warpc`'s first module in Warp; corpus parity; `warpc` building itself. Listed here rather than defined, because each depends on what the four before it discover — in particular on the evaluator speed gate, which decides whether the bootstrap needs a backend before `warpc` is large rather than after.
 
 ## 4. Planned, with no version yet
 
