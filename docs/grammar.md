@@ -245,7 +245,7 @@ The canonical tree of a file is its items in source order. The tree holds no sou
 
 **Every key is always present.** A part the source does not have is `null`; a list with nothing in it is `[]`. No key is ever left out, so "keys in the order the table lists them" is checkable without knowing which parts a tree happens to carry.
 
-**Values.** A `boolean` is `true` or `false`; a `string` is the text with its escapes resolved and no delimiters — a doc line without its `//`, a remark or a `text` without its `//` or quotes, an example's `name` without its quotes; an `integer` is a JSON number; a list is in source order, top to bottom for doc text. A module path is an array of its segments: `module a::b` is `["a", "b"]`, and a type's or a name's path is written the same way. A lifetime is written with its `'`, as in `"'a"`.
+**Values.** A `boolean` is `true` or `false`; a `string` is the text with its escapes resolved and no delimiters — a doc line without its `//`, a remark or a `text` without its `//` or quotes, an example's `name` without its quotes; an `integer` is a JSON number; a list is in source order, top to bottom for doc text. A module path is an array of its segments: `module a::b` is `["a", "b"]`, and a type's or an expression's path is written the same way. A lifetime is written with its `'`, as in `"'a"`.
 
 | Node | `kind` | Keys after `kind`, in this order |
 | --- | --- | --- |
@@ -301,8 +301,7 @@ Every row that prints a line owns the remark at the end of it (§2.1, [decision 
 | `float` | `"float"` | `value` (a number) |
 | `string` | `"string"` | `parts` (string parts, source order) |
 | `bool` | `"bool"` | `value` (boolean) |
-| `name` | `"name"` | `name` (string — one segment) |
-| `path` | `"path"` | `path` (module path — two or more segments) |
+| `path` | `"path"` | `path` (module path — one segment or several) |
 | `call` | `"call"` | `callee` (an expression), `type_args` (types, `[]` when none are written), `args` (expressions, source order) |
 | `index` | `"index"` | `base` (an expression), `index` (an expression) |
 | `field` | `"field"` | `base` (an expression), `name` (string) |
@@ -328,7 +327,7 @@ Every row that prints a line owns the remark at the end of it (§2.1, [decision 
 | `unit` | `"unit"` | — |
 
 - `binary`'s `op` is one of `|`, `^`, `&`, `==`, `!=`, `<`, `<=`, `>`, `>=`, `<<`, `>>`, `+`, `-`, `*`, `/`, `%`. `&&` and `||` are not among them: they are the `and` and `or` nodes and carry no `op`.
-- `name` and `path` are one production split by its length — a bare identifier is a one-segment `path` in §5, and it is written `name`. A `path` node with one segment is not a tree.
+- A bare identifier and a `::`-separated path are one node. `a` is `{"kind": "path", "path": ["a"]}` and `a::b` is `{"kind": "path", "path": ["a", "b"]}`: §5's `path` matches both, and the array says which it was. There is no `name` node, so a client never has to know a path's length before it names the node.
 - A block expression wraps the block node instead of restating its keys, so a block has one shape wherever it appears: `{"kind": "block", "block": {…}}` in expression position, and the block itself as an item's `body`, an `if`'s `then`, a `while`'s or `for`'s `body`, or an example's `body`.
 
 | Node | `kind` | Keys after `kind`, in this order |
@@ -370,6 +369,7 @@ The printer is total: every tree prints. R1's one spelling is what it emits, and
 8. Strings print with the smallest escape set: `\\`, `\"`, `\n`, `\r`, `\t`, and `\u{…}` for other control characters. Interpolation prints as `{expr}` with `expr` printed.
 9. `try` prints with one space: `try f(x)`.
 10. A cast prints with one space on each side of `as`: `x as U32`.
+11. A `path` prints as its segments separated by `::`, one segment or several — `a::b`, and `a` for a path of one. Nothing else is printed for it, so a path's length is never a formatting choice.
 
 Anything the printer would otherwise have to choose — a blank line, a wrap, a base, a spacing — is a rule above instead of a choice. That is what makes the printed form a function of the tree, and what makes `parse(print(t)) == t` checkable rather than aspirational.
 
