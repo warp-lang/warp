@@ -45,7 +45,7 @@ This is the reason the contract compares objects rather than messages, and the r
 
 ## 5. Merging
 
-- **Required checks, identical in every repository:** format, lint, build, test, the parity run where a compiler exists, and a docs link check. A check that exists in one repository and not another is a bug in all of them.
+- **Required checks, identical in every repository:** format, lint, build, test, the structural merge check ([decision 0004](decisions/0004-merges-are-verified-not-performed.md)), the parity run where a compiler exists, and a docs link check. A check that exists in one repository and not another is a bug in all of them.
 - **Squash merge**, one commit per PR, commit subject equal to the PR title. One issue, one commit, one change: the history stays bisectable by issue.
 - **No self-merge.** A human approves. An agent review may post findings and is never an approval.
 - **Stacks are allowed.** Each PR in a stack closes its own issue and never its parent's.
