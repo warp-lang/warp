@@ -66,7 +66,8 @@ type Token {
 `List<T>` and `Map<K, V>` are the only collections, and they are part of the language rather than the library, because their operations are what a checker reasons about and because there is no trait system to express a collection abstraction with.
 
 - A `List<T>` is an owned, ordered sequence. `l[i]` reads an element as `&T`; `l[i] = v` writes through an exclusive borrow. An index past the end aborts ([model.md](model.md) §8).
-- A `Map<K, V>` is an owned hash map. `m[k]` reads as `&V` and aborts on a missing key; the library provides a `contains` and a `get` for the non-aborting form. Insertion and removal are library operations through an exclusive borrow.
+- A `Map<K, V>` is an owned hash map. `m[k]` reads as `&V` and aborts on a missing key. `insert`, `remove`, `has`, and iteration are the language's operations, because they are the ones that touch the map's representation; a convenience that returns something other than `&V` is library code written on top of them ([stdlib.md](stdlib.md)).
+- `Bytes` and `String` index by byte: `b[i]` and `s[i]` yield a `U32` in `0..=255`, and an index past the end aborts. Slicing and growth are `std`'s, because there is no slice type and a copy needs the representation.
 - **A key type must be hashable**, and hashability is structural rather than trait-based: every primitive is hashable, and a declared type is hashable when all of its fields are. A `Map` whose key type is not hashable is `WARP-E0302 unhashable-key`. The hash of a declared type is the hash of its fields in declaration order, which is why adding a field changes the hash of every `Map` that uses it — a change the summary reports as a signature change on the type.
 
 ## 7. Literals, arithmetic, and casts
@@ -107,6 +108,7 @@ A type has one string form. Diagnostics carry it in `types.expected` and `types.
 - Every file's first item is `module <path>`, and it must equal the derived path, or `WARP-E0303 module-path-mismatch`.
 - Items are private to their module unless written `pub`. A private item used from another module is `WARP-E0304 private-item`.
 - There is no `use`, no re-export, and no type alias: a name is written by its full `module::name` path. The cost is verbosity in `warpc`'s own source. The reason is R1 — an import is a second way to spell a name, and its scope is invisible from the item that uses it.
+- `std` is the one module the toolchain provides: it is always resolvable, it needs no declaration, and its name cannot be redefined. It holds only the operations a Warp program cannot express ([stdlib.md](stdlib.md)).
 
 ## 11. Deliberately absent
 

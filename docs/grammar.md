@@ -35,13 +35,13 @@ Reserved everywhere, never contextual (R4):
 
 ```
 as  break  const  continue  effect  else  ensures  error  example  fn
-for  if  in  instruction  let  match  module  mut  pub  requires
-return  skill  true  false  try  type  while
+for  if  in  instruction  let  match  module  mut  primitive  pub
+requires  return  skill  true  false  try  type  while
 ```
 
 - `true` and `false` are literals, reserved because they are keywords.
 - `in` belongs to `for`; it is not an operator.
-- `pub`, `mut`, `const`, `as`, `break`, `continue`, `in`, and `instruction` are the keywords R4's list did not have, added because the type system, the error decision, and the contract's instruction items each need one. Every addition is a keyword rather than a contextual word, for R4's reason.
+- `pub`, `mut`, `const`, `as`, `break`, `continue`, `in`, `instruction`, and `primitive` are the keywords R4's list did not have, added because the type system, the error decision, the contract's instruction items, and the standard library each need one. Every addition is a keyword rather than a contextual word, for R4's reason.
 - Punctuation: `! && || & | ^ << >> == != < <= > >= + - * / % = . :: -> => , : ( ) [ ] { }`.
 - Three operators carry more than one meaning, and position decides which. `|` is alternation in a type and bitwise or between two integer expressions. `&` is a shared borrow when it precedes an operand and bitwise and between two operands. `!` is logical not on a `Bool` and the complement on an integer. No other use of any of them is legal, and `=>` appears only in a `match` arm.
 - `io`, `net`, and `rand` are not keywords; they are an enumerated token read only after `effect`.
@@ -53,7 +53,7 @@ file        = module_decl , item*
 module_decl = "module" , path
 path        = IDENT , { "::" , IDENT }
 
-item        = fn_item | type_item | error_item | const_item
+item        = fn_item | primitive_item | type_item | error_item | const_item
             | example_item | instruction_item | skill_item
 ```
 
@@ -74,6 +74,14 @@ effect          = "io" | "net" | "rand"
 
 - The clause order is fixed (R7), so there is no order to choose: return type, effect, requires, ensures. Errors live in the return type ([decision 0002](decisions/0002-error-cases-in-the-return-type.md)) and are not a clause.
 - Omitting the effect clause means no effects. `effect {}` is `WARP-E0004 empty-effect-set`, because it is a second spelling of the same thing.
+
+```
+primitive_item = "pub"? , "primitive" , "fn" , IDENT , type_params? , "(" , params? , ")"
+                 , "->" , ty , effect_clause?
+```
+
+- A `primitive fn` is a function declared with no body, and it is the only bodiless form in the grammar ([stdlib.md](stdlib.md)). It carries no contract clauses: there is no body for a precondition to guard, and its behaviour is the runtime's rather than the repository's.
+- The keyword is what makes a bodiless function visible. A `fn` with no block is `WARP-E0008 missing-body`, never a primitive by accident.
 
 ```
 type_item   = "pub"? , "type" , TYPE_IDENT , type_params? , "{" , type_body , "}"
@@ -239,6 +247,7 @@ The canonical tree of a file is its items in source order. The tree holds no sou
 | `field` | `name`, `ty` |
 | `error` | `public`, `name`, `fields`, `doc`, `remarks` |
 | `const` | `public`, `name`, `ty`, `value`, `doc`, `remarks` |
+| `primitive` | `public`, `name`, `type_params`, `params`, `returns`, `effects`, `doc`, `remarks` |
 | `example` | `name`, `body` — an example is a part of the item above it, not an item of its own, so it has no ID |
 | `instruction` | `name`, `for`, `text` |
 | `skill` | `name`, `for`, `text` |
