@@ -74,7 +74,7 @@ The rules are Rust's, with one simplification that makes them checkable per bloc
 
 A program aborts — the `panic` outcome — for exactly these reasons, and the list is exhaustive because there is no `unsafe`:
 
-1. Integer overflow, and integer division or remainder by zero.
+1. Integer overflow, integer division or remainder by zero, and a shift by the width of the type or more.
 2. Index out of bounds, and a missing key in a `Map`.
 3. A violated `requires` or `ensures` (§10), or a failed `assert` in an `example`.
 4. Stack exhaustion from recursion.

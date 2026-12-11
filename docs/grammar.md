@@ -42,8 +42,8 @@ return  skill  true  false  try  type  while
 - `true` and `false` are literals, reserved because they are keywords.
 - `in` belongs to `for`; it is not an operator.
 - `pub`, `mut`, `const`, `as`, `break`, `continue`, `in`, and `instruction` are the keywords R4's list did not have, added because the type system, the error decision, and the contract's instruction items each need one. Every addition is a keyword rather than a contextual word, for R4's reason.
-- Punctuation: `! && || == != < <= > >= + - * / % = & | . :: -> => , : ( ) [ ] { }`.
-- `|` has exactly two meanings, decided by position: alternation in a type, and a union's member set. No other use is legal. `=>` appears only in a `match` arm.
+- Punctuation: `! && || & | ^ << >> == != < <= > >= + - * / % = . :: -> => , : ( ) [ ] { }`.
+- Three operators carry more than one meaning, and position decides which. `|` is alternation in a type and bitwise or between two integer expressions. `&` is a shared borrow when it precedes an operand and bitwise and between two operands. `!` is logical not on a `Bool` and the complement on an integer. No other use of any of them is legal, and `=>` appears only in a `match` arm.
 - `io`, `net`, and `rand` are not keywords; they are an enumerated token read only after `effect`.
 
 ## 2. Files and items
@@ -153,20 +153,28 @@ continue_statement = "continue"
 | 1 | `try expr` | prefix |
 | 2 | `a \|\| b` | left |
 | 3 | `a && b` | left |
-| 4 | `a == b`, `a != b` | non-associative |
-| 5 | `a < b`, `a <= b`, `a > b`, `a >= b` | non-associative |
-| 6 | `a + b`, `a - b` | left |
-| 7 | `a * b`, `a / b`, `a % b` | left |
-| 8 | `!a`, `-a`, `&a`, `&mut a`, `*a` | prefix |
-| 9 | `f(a)`, `a[i]`, `a.name`, `a::b`, `a::<T>` | postfix |
-| 10 | literal, name, `(…)`, block, `if`, `while`, `for`, `match`, `error`, struct literal | — |
+| 4 | `a \| b` | left |
+| 5 | `a ^ b` | left |
+| 6 | `a & b` | left |
+| 7 | `a == b`, `a != b` | non-associative |
+| 8 | `a < b`, `a <= b`, `a > b`, `a >= b` | non-associative |
+| 9 | `a << b`, `a >> b` | left |
+| 10 | `a + b`, `a - b` | left |
+| 11 | `a * b`, `a / b`, `a % b` | left |
+| 12 | `!a`, `-a`, `&a`, `&mut a`, `*a` | prefix |
+| 13 | `f(a)`, `a[i]`, `a.name`, `a::b`, `a::<T>` | postfix |
+| 14 | literal, name, `(…)`, block, `if`, `while`, `for`, `match`, `error`, struct literal | — |
 
 ```
 expr        = "try"? , or_expr
 or_expr     = and_expr , ( "||" , and_expr )*
-and_expr    = eq_expr , ( "&&" , eq_expr )*
+and_expr    = bitor_expr , ( "&&" , bitor_expr )*
+bitor_expr  = bitxor_expr , ( "|" , bitxor_expr )*
+bitxor_expr = bitand_expr , ( "^" , bitand_expr )*
+bitand_expr = eq_expr , ( "&" , eq_expr )*
 eq_expr     = cmp_expr , ( ( "==" | "!=" ) , cmp_expr )?
-cmp_expr    = add_expr , ( ( "<" | "<=" | ">" | ">=" ) , add_expr )?
+cmp_expr    = shift_expr , ( ( "<" | "<=" | ">" | ">=" ) , shift_expr )?
+shift_expr  = add_expr , ( ( "<<" | ">>" ) , add_expr )*
 add_expr    = mul_expr , ( ( "+" | "-" ) , mul_expr )*
 mul_expr    = unary_expr , ( ( "*" | "/" | "%" ) , unary_expr )*
 unary_expr  = ( "!" | "-" ) , unary_expr
@@ -195,6 +203,8 @@ match_arm   = pattern , "=>" , ( expr | block )
 
 - `try` applies to the whole expression to its right: `try a + b` is `try (a + b)`. There is no postfix `?` (R4), and `try` never appears in the middle of an expression — write `let x = try f()` and use `x`.
 - Comparison is non-associative: `a < b < c` is `WARP-E0007 chained-comparison`. There is no ternary and no compound assignment; both are a second spelling of something already written one way (R1).
+- Bitwise operators take two integers of the same type and yield that type: `&`, `|`, and `^` on `Int` and `U32`, and `<<` and `>>` shifting by a `U32`. A shift by the type's width or more aborts, as overflow does ([model.md](model.md) §8), and `>>` on an `Int` is arithmetic, so it preserves the sign. `&`, `|`, or `^` on a `Bool` is a type error; write `&&`, `||`, and `!`.
+- The precedence order is C's and Rust's, which puts `&`, `|`, and `^` below `==`: `a & b == c` groups as `a & (b == c)`. That grouping surprises a reader, and it is kept because the two languages a model has seen most group it that way, and a different grouping would surprise it more.
 - `for` binds a pattern, so `for (k, v) in m` works. Over a `List<T>` it yields `&T`; over a `Map<K, V>` it yields `(&K, &V)` ([model.md](model.md) §3 keeps every binding a borrow of the collection).
 - A `match` arm is one line, or a block. Arms are separated by newlines; there is no comma, because there is no terminator.
 - **A struct literal may not be the condition of `if`, `while`, or `for`**; parenthesize it. Without that rule, `if x {` cannot be told from a literal whose type is `x`.
