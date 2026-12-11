@@ -1,0 +1,37 @@
+# Paths that links in this repository name and that do not exist.
+#
+# `docs links` (tools/check_docs_links.py) fails on every relative link and
+# every github.com/warp-lang/warp/(blob|tree)/main/... URL whose path is not in
+# the checkout, unless the resolved path has a line here.
+#
+# One entry per line:
+#
+#     <repository path>  <issue>  <why it is broken, and what closes it>
+#
+# The list only shrinks, and it enforces that itself: an entry whose path
+# starts to exist fails the check, and so does an entry no link names any more.
+# So the pull request that fixes a link deletes its line, and a link that is
+# added broken cannot be absorbed without an issue and a line a reviewer sees.
+#
+# Add an entry only for a defect with an open issue. An entry is not a
+# substitute for fixing the link in the same change.
+
+docs/README.md                                                      #106  design.md links README.md, which resolves to docs/README.md; the README is at the repository root
+docs/decisions/toolchain-api.md                                     #107  decision 0005 links toolchain-api.md, which resolves to docs/decisions/toolchain-api.md; the contract is at docs/toolchain-api.md
+docs/diagnostics/WARP-E0001.md                                      #108  docs/diagnostics/ does not exist and the per-code page is unwritten; the fix waits on the open decision about where a diagnostic's docs URL points
+docs/diagnostics/WARP-E0002.md                                      #108  docs/diagnostics/ does not exist and the per-code page is unwritten; the fix waits on the open decision about where a diagnostic's docs URL points
+docs/diagnostics/WARP-E0003.md                                      #108  docs/diagnostics/ does not exist and the per-code page is unwritten; the fix waits on the open decision about where a diagnostic's docs URL points
+docs/diagnostics/WARP-E0004.md                                      #108  docs/diagnostics/ does not exist and the per-code page is unwritten; the fix waits on the open decision about where a diagnostic's docs URL points
+docs/diagnostics/WARP-E0005.md                                      #108  docs/diagnostics/ does not exist and the per-code page is unwritten; the fix waits on the open decision about where a diagnostic's docs URL points
+docs/diagnostics/WARP-E0006.md                                      #108  docs/diagnostics/ does not exist and the per-code page is unwritten; the fix waits on the open decision about where a diagnostic's docs URL points
+docs/diagnostics/WARP-E0008.md                                      #108  docs/diagnostics/ does not exist and the per-code page is unwritten; the fix waits on the open decision about where a diagnostic's docs URL points
+docs/diagnostics/WARP-E0009.md                                      #108  docs/diagnostics/ does not exist and the per-code page is unwritten; the fix waits on the open decision about where a diagnostic's docs URL points
+docs/diagnostics/WARP-E0010.md                                      #108  docs/diagnostics/ does not exist and the per-code page is unwritten; the fix waits on the open decision about where a diagnostic's docs URL points
+docs/diagnostics/WARP-E0011.md                                      #108  docs/diagnostics/ does not exist and the per-code page is unwritten; the fix waits on the open decision about where a diagnostic's docs URL points
+docs/diagnostics/WARP-E0012.md                                      #108  docs/diagnostics/ does not exist and the per-code page is unwritten; the fix waits on the open decision about where a diagnostic's docs URL points
+docs/diagnostics/WARP-E0016.md                                      #108  docs/diagnostics/ does not exist and the per-code page is unwritten; the fix waits on the open decision about where a diagnostic's docs URL points
+docs/diagnostics/WARP-E0017.md                                      #108  docs/diagnostics/ does not exist and the per-code page is unwritten; the fix waits on the open decision about where a diagnostic's docs URL points
+docs/diagnostics/WARP-E0018.md                                      #108  docs/diagnostics/ does not exist and the per-code page is unwritten; the fix waits on the open decision about where a diagnostic's docs URL points
+docs/diagnostics/WARP-E0019.md                                      #108  docs/diagnostics/ does not exist and the per-code page is unwritten; the fix waits on the open decision about where a diagnostic's docs URL points
+docs/diagnostics/WARP-E0020.md                                      #108  docs/diagnostics/ does not exist and the per-code page is unwritten; the fix waits on the open decision about where a diagnostic's docs URL points
+docs/diagnostics/WARP-E0132.md                                      #108  docs/diagnostics/ does not exist and the per-code page is unwritten; the fix waits on the open decision about where a diagnostic's docs URL points
