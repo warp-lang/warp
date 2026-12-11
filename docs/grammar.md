@@ -111,7 +111,7 @@ names            = IDENT , { "," , IDENT }
 
 ### 2.1 Doc text and remarks
 
-A run of `//` lines immediately above an item, with no blank line between the run and the item, is that item's **doc text** and belongs to its tree. A `//` that follows code on the same line is a **remark** and belongs to that line. Any other `//` line is `WARP-E0003 misplaced-comment`: prose about code is an `instruction` item, prose about a line is a remark at the end of that line.
+A run of `//` lines immediately above an item, with no blank line between the run and the item, is that item's **doc text** and belongs to its tree. A `//` that follows code on the same line is a **remark** and belongs to that line, which means it belongs to the node whose line it is ([decision 0006](decisions/0006-a-remark-belongs-to-the-node-it-ends.md)): a statement, a field, a variant, a match arm, a block's trailing value, or an item's first or last line. Any other `//` line is `WARP-E0003 misplaced-comment`: prose about code is an `instruction` item, prose about a line is a remark at the end of that line.
 
 That is the whole comment rule. It exists so that comments round-trip, which a printer that guesses where a comment was cannot do, and so that prose that governs items has an identity and is reviewed the way G8 requires.
 
@@ -244,19 +244,23 @@ The canonical tree of a file is its items in source order. The tree holds no sou
 | Node | Fields, in this order |
 | --- | --- |
 | `file` | `module`, `items` |
-| `fn` | `public`, `name`, `type_params`, `params`, `returns`, `effects`, `requires`, `ensures`, `body`, `examples`, `doc`, `remarks` |
-| `type` | `public`, `name`, `type_params`, `struct`, `variants`, `doc`, `remarks` |
-| `variant` | `name`, `fields` |
-| `field` | `name`, `ty` |
-| `error` | `public`, `name`, `fields`, `doc`, `remarks` |
-| `const` | `public`, `name`, `ty`, `value`, `doc`, `remarks` |
-| `primitive` | `public`, `name`, `type_params`, `params`, `returns`, `effects`, `doc`, `remarks` |
-| `example` | `name`, `body` — an example is a part of the item above it, not an item of its own, so it has no ID |
-| `instruction` | `name`, `for`, `text` |
-| `skill` | `name`, `for`, `text` |
+
+Every row that prints a line owns the remark at the end of it (§2.1, [decision 0006](decisions/0006-a-remark-belongs-to-the-node-it-ends.md)): `remark` is the line the node starts on, `close_remark` the line its closing brace sits on, and a block's `value_remark` the line its trailing expression sits on. Absent when there is none.
+
+| `fn` | `public`, `name`, `type_params`, `params`, `returns`, `effects`, `requires`, `ensures`, `body`, `examples`, `doc`, `remark` |
+| `type` | `public`, `name`, `type_params`, `struct`, `variants`, `doc`, `remark`, `close_remark` |
+| `variant` | `name`, `fields`, `remark` |
+| `field` | `name`, `ty`, `remark` |
+| `error` | `public`, `name`, `fields`, `doc`, `remark`, `close_remark` |
+| `const` | `public`, `name`, `ty`, `value`, `doc`, `remark` |
+| `primitive` | `public`, `name`, `type_params`, `params`, `returns`, `effects`, `doc`, `remark` |
+| `example` | `name`, `body`, `remark`, `close_remark` — an example is a part of the item above it, not an item of its own, so it has no ID |
+| `instruction` | `name`, `for`, `text`, `remark`, `close_remark` |
+| `skill` | `name`, `for`, `text`, `remark`, `close_remark` |
 | `param` | `name`, `ty` |
-| statements | `let` (`mutable`, `name`, `ty`, `value`), `assign`, `return`, `break`, `continue`, `expr_stmt` |
-| expressions | `int`, `float`, `string` (`parts`), `bool`, `name`, `path`, `call`, `index`, `field`, `tuple_index`, `try`, `and`, `or`, `not`, `neg`, `borrow`, `borrow_mut`, `deref`, `binary` (`op`, `left`, `right`), `block`, `if`, `while`, `for`, `match`, `struct_lit`, `error_lit`, `tuple`, `unit` |
+| `match arm` | `pattern`, `value`, `remark` |
+| statements | each of `let` (`mutable`, `name`, `ty`, `value`), `assign`, `return`, `break`, `continue`, `expr_stmt`, and each carries `remark` |
+| expressions | `int`, `float`, `string` (`parts`), `bool`, `name`, `path`, `call`, `index`, `field`, `tuple_index`, `try`, `and`, `or`, `not`, `neg`, `borrow`, `borrow_mut`, `deref`, `binary` (`op`, `left`, `right`), `block` (`statements`, `value`, `value_remark`, `remark`), `if`, `while`, `for`, `match`, `struct_lit`, `error_lit`, `tuple`, `unit` |
 | patterns | `wild`, `lit`, `bind`, `variant`, `tuple` |
 | types | `prim`, `named` (`path`, `args`), `ref`, `ref_mut`, `tuple`, `unit`, `fn`, `union` |
 
