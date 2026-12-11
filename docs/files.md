@@ -1,6 +1,6 @@
 # Files and packages
 
-**Status:** draft for review. Fixes what a `.warp` file is at the byte level, how a file becomes a module, and what a package is. [grammar.md](grammar.md) defines what is *in* a file; nothing defined what a file is.
+**Status:** draft for review. Fixes what a `.warp` file is at the byte level, how a file becomes a module, and what a package is — its modules, its manifest, and the records that give each item its identity. [grammar.md](grammar.md) defines what is *in* a file; nothing defined what a file is.
 
 The grammar's first production is `file = module_decl , item*`, and every implementation has to answer questions it does not: what the extension is, what encoding, whether a byte order mark is legal, whether a line ends in `\n` or `\r\n`, whether the last one is required, which directory a module path is relative to, and what a manifest contains. Those answers decide whether two machines agree on a digest ([identity.md](identity.md) §5), so they belong in the specification and not in whichever editor the first implementer used.
 
@@ -10,7 +10,7 @@ The grammar's first production is `file = module_decl , item*`, and every implem
 - A file is **UTF-8**, without a byte order mark. A file that is not valid UTF-8 is `WARP-E0009 not-utf8` at the first invalid byte; a byte order mark is `WARP-E0010 byte-order-mark`, because accepting one silently would make two files that print identically hash differently.
 - Lines end with `\n`. A `\r` immediately before a `\n` is part of the line ending and is **accepted and normalized away**; a `\r` anywhere else is `WARP-E0012 invalid-character`. Accepting `\r\n` is deliberate: a Windows checkout converts line endings unless `.gitattributes` says not to, and a language that rejected every file from such a checkout would be broken for its first contributor rather than for its reason.
 - **The last line ends with `\n`.** A file without one is `WARP-E0011 missing-final-newline`, with a fix that adds the newline, because the printer's output always ends with one and a tree must round-trip.
-- `.gitattributes` in every package that holds Warp source declares `*.warp text eol=lf`, so that the printed form stored in the repository is the printed form.
+- `.gitattributes` in every package that holds Warp source declares `*.warp text eol=lf`, so that the printed form stored in the repository is the printed form. The same file declares `ids/*.id -text` (§3), for the same reason: a record is one line written with `\n`, and a checkout that rewrote its ending would store something the toolchain never wrote.
 
 The consequence is the one that matters: **one tree has exactly one byte representation.** Print a tree and you get the same bytes on every machine, which is what makes a digest of printed text meaningful and what would break under mixed line endings, a byte order mark, or a different encoding.
 
@@ -28,6 +28,8 @@ The consequence is the one that matters: **one tree has exactly one byte represe
 warpc/
     warp.toml
     main.warp
+    ids/
+        kb4m2nq7v3x0t8z5r1y6p9cwsd.id
     lexer/
         scan.warp
     check/
@@ -35,6 +37,7 @@ warpc/
 ```
 
 - A **package** is the directory holding `warp.toml`. Its `warp.toml` is the module root, and every `.warp` file under it is part of the package: there is no include list, no exclude list, and no hidden source file.
+- **`ids/` holds the records, and it is part of the package.** One file per item, `ids/<id>.id`, canonical JSON on one line ([identity.md](identity.md) §3), written when the item is registered and committed beside the tree it describes: a clone reproduces every ID from the checkout, a rename appears in a diff as one rewritten line, and CI can check that a merge kept an item's identity. An item that no record names is unregistered and gets a derived birth ID; a live record that names no item of its own is `WARP-E0508 record-disagrees-with-tree` ([identity.md](identity.md) §4). It is the only directory in a package that holds no modules.
 - `warp.toml` holds TOML and exactly two keys in v1:
 
   ```toml
@@ -70,4 +73,4 @@ Each of these is a byte-level or file-level diagnostic. None of them carries a m
 
 - **Source maps, includes, and conditional compilation.** A file is read whole and is never assembled from pieces (R10).
 - **A package lock file, a dependency graph, and a registry.** Nothing consumes a package yet; when something does, that is a document of its own.
-- **Directory layout inside a package.** Modules are files, and the tree is the layout: a compiler's own organization is a design choice, not a language rule.
+- **Directory layout inside a package.** Modules are files, and the tree is the layout: a compiler's own organization is a design choice, not a language rule. `ids/` (§3) is the one directory with a meaning, and it holds records rather than modules.

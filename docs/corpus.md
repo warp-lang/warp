@@ -50,7 +50,7 @@ A test is a program the language rejects, together with the exact diagnostics it
 
 - The file lists **every** diagnostic the case produces, including notes and warnings. A case that lists only the errors it is about would not fail when a new warning appears, and the parity rule would not see it either.
 - Objects are the contract's objects (§6), written the way the contract specifies them: codes, item IDs, item-relative spans, templates with parameters, and machine-applicable fixes as subtrees.
-- IDs in an expected file are the IDs the case's text derives ([identity.md](identity.md) §2). Adding an item to a case changes no existing ID; re-creating a deleted one does.
+- IDs in an expected file are the IDs the case's text derives ([identity.md](identity.md) §2), because a case holds no `ids/` records and is therefore a package whose items are all unregistered ([identity.md](identity.md) §4). Adding an item to a case changes no existing ID; re-creating a deleted one does.
 - A test case with no diagnostics is an example. The two directories are different claims, `tests/` says "rejected with exactly this" and `examples/` says "accepted", and a case belongs in exactly one of them.
 
 ## 4. Comparison
@@ -80,7 +80,7 @@ warpc    corpus <dir>
 
 While both implementations exist, both run the same corpus from the same `SPEC.lock` commit and their JSON Lines output must be **identical**, not merely passing. Two properties make that a real test rather than a ritual:
 
-- Every object names items and types by IDs both implementations derive from the same text ([identity.md](identity.md)), so there is no naming to disagree about.
+- Every object names items and types by IDs both implementations derive from the same text, a case holding no records to read them from ([identity.md](identity.md) §4), so there is no naming to disagree about.
 - Every object is an object, so there is no prose to disagree about.
 
 A difference is a bug in one implementation, and which one is decided by the specification, not by the older implementation ([repositories.md](repositories.md) §4).

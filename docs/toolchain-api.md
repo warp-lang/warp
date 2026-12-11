@@ -17,7 +17,7 @@ Nothing here depends on the grammar. The parts that do — the replacement langu
 
 ## 2. Item identity
 
-Every item has an ID, an opaque string of the form `w1:` followed by 26 lowercase base32 characters. Clients must not parse it, sort by it, or derive meaning from it; §9 Q2 decides how it is produced, and the contract is written so that decision does not reach clients.
+Every item has an ID, an opaque string of the form `w1:` followed by 26 lowercase base32 characters. Clients must not parse it, sort by it, or derive meaning from it; §9 Q2 decides how it is produced ([identity.md](identity.md) §2), and how it is stored reaches a client in exactly one way — an item's ID is read from the record committed beside it, and a record that disagrees with the tree is refused with `WARP-E0508 record-disagrees-with-tree` rather than re-derived ([identity.md](identity.md) §4, [decision 0012](decisions/0012-a-record-is-the-identity.md)).
 
 Rules:
 

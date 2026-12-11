@@ -28,7 +28,7 @@ WARP-E0132
 | `2xxx` | Values: ownership, literals, arithmetic, indexing, ranges | [model.md](model.md) §2–§3, [types.md](types.md) §7 |
 | `3xxx` | Declarations, modules, visibility, generics | [types.md](types.md) §4–§6, §10 |
 | `4xxx` | Contracts, examples, instructions, skills | [contract §2.1](toolchain-api.md), [model.md](model.md) §10 |
-| `5xxx` | A request the toolchain refused | [toolchain-api.md](toolchain-api.md) §4, [decision 0007](decisions/0007-a-patch-carries-canonical-subtrees.md) |
+| `5xxx` | A request the toolchain refused, or a package it would not read | [toolchain-api.md](toolchain-api.md) §4, [identity.md](identity.md) §4, [decision 0007](decisions/0007-a-patch-carries-canonical-subtrees.md) |
 | `6xxx`–`9xxx` | Unallocated | — |
 
 The digits are drawn from the class, not from the order codes were minted in: `E0412` is the twelfth problem in the contracts and instructions class, not the four-hundred-and-twelfth diagnostic overall. That is why codes already allocated out of sequence — `E0101`, `E0132`, `E0412` — keep their numbers rather than being renumbered into a tidy run. Renumbering is a breaking change and tidiness is not a reason.
@@ -83,6 +83,7 @@ This table is the only list of codes there is. A client that needs the set witho
 | `E0505` | `name-in-use` | An item's kind and name are already taken in its module by an item that is not retired — a `new`'s, or the name a `rename` asks for | none | [identity](identity.md) §3 |
 | `E0506` | `module-has-no-tree` | An edit's target module could not be read into a tree, so no edit to it can be applied | none | [files](files.md) §5 |
 | `E0507` | `item-still-referenced` | A `delete` names an item that another item in the package still resolves a reference to, in the state the patch produces | none: the repair is the referring items' edits, in the same patch | [contract](toolchain-api.md) §4, [decision 0010](decisions/0010-a-rename-and-a-deletion-are-edits-of-their-own.md) |
+| `E0508` | `record-disagrees-with-tree` | A live record names no item of its own: its `kind`, `module`, and `name` match no item, or match an item another live record names too; carries `item`, `record`, and `tree` | none: which of the record and the text is right is not derivable, and the two repairs are opposite — the item's rename, or the record's retirement and a new ID | [identity](identity.md) §4 |
 | `W0001` | `no-evidence-for-public-item` | A `pub` item has neither doc text nor an `example` | add either | [syntax](syntax.md) R12 |
 
 ## 4. What every row fixes, and what a new code owes
