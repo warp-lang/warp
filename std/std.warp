@@ -1,0 +1,48 @@
+module std
+
+// The file system refused an operation. Carries the path, so a caller that concatenated two reads can tell which failed.
+pub error IoError {
+    path: String
+    message: String
+}
+
+// Construction of a String found bytes that were not UTF-8; offset is the byte it stopped at.
+pub error NotUtf8 {
+    offset: U32
+}
+
+// A program cannot end deliberately: there is no unsafe, so nothing else in the language aborts on purpose.
+pub primitive fn panic(message: &String) -> ()
+
+// The same deliberate end, chosen by a guard rather than by the program's author naming a message.
+pub primitive fn assert(condition: Bool) -> ()
+
+// A program has no handle on the file system.
+pub primitive fn read_file(path: &String) -> Bytes | IoError effect {io}
+
+// The same. Writes a whole file; there is no append, because one can rewrite a file it owns.
+pub primitive fn write_file(path: &String, contents: &Bytes) -> () | IoError effect {io}
+
+// A program has no handle on its own standard output. Bytes rather than String, so a caller writes exactly what it meant.
+pub primitive fn stdout_write(bytes: &Bytes) -> () | IoError effect {io}
+
+// The same, for standard error.
+pub primitive fn stderr_write(bytes: &Bytes) -> () | IoError effect {io}
+
+// A String's bytes cannot be observed from Warp: the two types are distinct and neither exposes representation.
+pub primitive fn bytes_of(text: &String) -> Bytes
+
+// Constructing a String requires that its contents are valid UTF-8, which only the runtime can establish in one pass.
+pub primitive fn string_from_bytes(bytes: &Bytes) -> String | NotUtf8
+
+// There is no slice type, so a substring is a copy, and a copy needs the source's representation.
+pub primitive fn slice_bytes(bytes: &Bytes, from: U32, to: U32) -> Bytes
+
+// The same, with the boundaries required to fall on character boundaries.
+pub primitive fn slice_string(text: &String, from: U32, to: U32) -> String | NotUtf8
+
+// Growing a buffer is a representation change.
+pub primitive fn push_bytes(buffer: &mut Bytes, more: &Bytes) -> ()
+
+// The same, with UTF-8 validity preserved by construction: both arguments are valid text.
+pub primitive fn push_string(buffer: &mut String, more: &String) -> ()
