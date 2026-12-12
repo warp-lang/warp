@@ -2,8 +2,8 @@ module forms
 
 error NotFound
 
-type Cache<K, V> {
-    entries: Map<K, V>
+type Cache<V> {
+    entries: Map<String, V>
 }
 
 // Reads a whole file; the runtime owns the file system.
@@ -15,7 +15,7 @@ fn apply<A>(f: fn(A) -> A, value: A) -> A {
 }
 
 // Adds every value of a cache to a list, through an exclusive borrow.
-fn collect<'a, K>(cache: &'a Cache<K, Int>, into: &'a mut List<Int>) -> () {
+fn collect<'a>(cache: &'a Cache<Int>, into: &'a mut List<Int>) -> () {
     for (_, value) in cache.entries {
         into[into.len] = *value
     }
