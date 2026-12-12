@@ -33,7 +33,7 @@ let owned: String = "hello"                 // WARP-E0101: a literal is a borrow
 ## Why
 
 - **There is no second string type.** [model.md](../model.md) §3: there is no slice type, so no `&str` beside `&String`. The literal's type must be one of the two forms the language has, and `&String` is the form that needs no copy.
-- **Every string function takes a borrow.** `std`'s surface is [`std/std.warp`](../std/std.warp), and every function over text in it takes `&String` or `&mut String` ([stdlib.md](../stdlib.md) §1). The literal is already the borrow a caller of one needs; the owned reading makes every caller write `&` for a borrow the literal already is.
+- **Every string function takes a borrow.** `std`'s surface is [`std/std.warp`](../../std/std.warp), and every function over text in it takes `&String` or `&mut String` ([stdlib.md](../stdlib.md) §1). The literal is already the borrow a caller of one needs; the owned reading makes every caller write `&` for a borrow the literal already is.
 - **A literal that allocated would be a runtime allocation for nothing.** `String` is owned and moves (§2); program data is owned by nothing. Reading a literal as a `String` therefore copies bytes the image already holds, at every use site, for a value no scope owns — and `String` has no `+`, so text is copied by construction ([types.md](../types.md) §7).
 - **The corpus already writes literals where a `&String` is wanted.** `examples/header` calls `std::panic("accepted a header with the wrong magic number")` and `std::panic` takes `message: &String`; `examples/hello` interpolates a `&String` parameter into a `String`. Both are accepted as written and one of them is a literal in exactly the position this record types.
 
