@@ -4,3 +4,13 @@
 # expected offsets are offsets into the bytes committed here. A checkout that
 # rewrote line endings would change them, so `.warp` files are never converted.
 *.warp -text
+
+# Generated files are compared byte for byte, so the working copy holds the
+# bytes the generator writes.
+#
+# `tools/check_diagnostics_catalog.py` regenerates `docs/diagnostics.json` in
+# memory and compares it with the file on disk. The generator writes `\n`, so on
+# a checkout with `core.autocrlf=true` the working copy was CRLF and the check
+# reported 697 lines removed and 697 added — every line differing by its ending
+# alone, in a file whose committed blob was correct.
+docs/diagnostics.json text eol=lf
