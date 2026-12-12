@@ -61,6 +61,7 @@ type Token {
 
 - `type Pair<A> { first: A, second: A }` and `fn first<T>(l: &List<T>) -> &T` declare parameters.
 - There are **no bounds**. A generic body may use its parameters only through the operations every type has: moving, borrowing, storing, matching, and the built-in `.len` where the parameter is a container.
+- A type parameter is not hashable, so it cannot key a `Map`: hashing is not one of those operations, and a `Map<K, V>` whose key is a parameter is `WARP-E0302 unhashable-key` at the declaration that writes it ([decision 0021](decisions/0021-a-map-key-is-not-a-type-parameter.md)).
 - Instantiation is uniform: `first::<U32>(l)` may be written to disambiguate, and is otherwise inferred (§8). There is no specialization, so a generic item means the same thing at every instantiation. This is what makes one digest per item meaningful under G6; a specialized item would be a different item.
 - Recursion through a generic parameter is legal; checking terminates because instantiation is not monomorphized during checking.
 
@@ -71,7 +72,7 @@ type Token {
 - A `List<T>` is an owned, ordered sequence. `l[i]` reads an element as `&T`; `l[i] = v` writes through an exclusive borrow. An index past the end aborts ([model.md](model.md) §8).
 - A `Map<K, V>` is an owned hash map. `m[k]` reads as `&V` and aborts on a missing key. `insert`, `remove`, `has`, and iteration are the language's operations, because they are the ones that touch the map's representation; a convenience that returns something other than `&V` is library code written on top of them ([stdlib.md](stdlib.md)).
 - `Bytes` and `String` index by byte: `b[i]` and `s[i]` yield a `U32` in `0..=255`, and an index past the end aborts. Slicing and growth are `std`'s, because there is no slice type and a copy needs the representation.
-- **A key type must be hashable**, and hashability is structural rather than trait-based: every primitive is hashable, and a declared type is hashable when all of its fields are. A `Map` whose key type is not hashable is `WARP-E0302 unhashable-key`. The hash of a declared type is the hash of its fields in declaration order, which is why adding a field changes the hash of every `Map` that uses it — a change the summary reports as a signature change on the type.
+- **A key type must be hashable**, and hashability is structural rather than trait-based: every primitive is hashable, a declared type is hashable when all of its fields are, and a type parameter is not hashable ([decision 0021](decisions/0021-a-map-key-is-not-a-type-parameter.md)). A `Map` whose key type is not hashable is `WARP-E0302 unhashable-key`; a `Map<K, V>` whose key is a type parameter raises it at the declaration that writes the parameter. The hash of a declared type is the hash of its fields in declaration order, which is why adding a field changes the hash of every `Map` that uses it — a change the summary reports as a signature change on the type.
 
 ## 7. Literals, arithmetic, and casts
 
