@@ -76,6 +76,8 @@ type Token {
 ## 7. Literals, arithmetic, and casts
 
 - An integer literal is untyped until its context fixes it: `let n: U32 = 1` is a `U32`, `let n = 1` is an `Int`, and a literal outside its type's range is `WARP-E0203 literal-out-of-range`. A float literal is always `F64`.
+- A string literal whose text is in the source is a `&String`: a shared borrow of a `String` the program's data holds. That referent outlives every scope, so R5 never refuses it ([model.md](model.md) §3) and no lifetime is written: `let line = "hello"` binds a `&String`, `std::bytes_of(line)` reads it, and `&line` is a `&&String`. A literal with interpolation is a `String` instead: its text depends on values that exist only at run time, so it is built from its parts ([grammar.md](grammar.md) §1, R13) — construction, not a borrow.
+- A `String` value comes from construction or concatenation — `std::string_from_bytes`, `std::slice_string`, `std::push_string`, or interpolation — never from a literal: `let text: String = "hello"` is `WARP-E0101 type-mismatch`.
 - Arithmetic is between values of the same type, so `Int + U32` is `WARP-E0101 type-mismatch` with a fix that inserts a cast. Overflow, and division or remainder by zero, abort.
 - `as` is the only conversion, and it is explicit: `Int` ↔ `U32` (a value out of range aborts), `Int` ↔ `F64` (round toward zero, and a value not representable is the nearest representable or an infinity as IEEE 754 defines), `U32` → `F64`. There is no `as` between types that are not numeric.
 - Bitwise `&`, `|`, `^`, `<<`, and `>>` are defined on `Int` and `U32` between two values of the same type, and `!` is the complement on those two and logical not on `Bool` ([grammar.md](grammar.md) §5). Nothing else accepts a bitwise operator.

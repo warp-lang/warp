@@ -6,7 +6,7 @@ fn inc(n: Int) -> Int {
     next // the result
 }
 
-fn describe(code: Int) -> String {
+fn describe(code: Int) -> &String {
     match code {
         0 => "ok" // the only success
         _ => "other"

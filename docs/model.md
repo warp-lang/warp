@@ -37,7 +37,7 @@ The rules are Rust's, with one simplification that makes them checkable per bloc
 - **R2.** While a shared borrow is live, the place is not assigned, moved, or mutably borrowed.
 - **R3.** While an exclusive borrow is live, no other borrow of the place is live and the place is not read, assigned, or moved directly.
 - **R4.** A place is borrowed from the place, not from the value: `&s.field` borrows `s.field` and leaves the rest of `s` usable.
-- **R5.** A reference may not outlive the value it refers to, and a function may only return a reference derived from its parameters (§4). A reference used after its referent has been dropped is `WARP-E0208 reference-outlives-referent`, and a reference a function returns that no parameter gives a lifetime to is `WARP-E0209 returned-reference-not-derived`.
+- **R5.** A reference may not outlive the value it refers to, and a function may only return a reference derived from its parameters or from program data (§4). A reference used after its referent has been dropped is `WARP-E0208 reference-outlives-referent`, and a reference a function returns that neither a parameter nor program data gives a lifetime to is `WARP-E0209 returned-reference-not-derived`.
 - **R6.** Passing a `&mut` variable where `&mut T` is expected reborrows it for the length of the call, which is why two consecutive calls taking `&mut x` are accepted.
 - **R7.** An access through a reference — `r.field` (a field name or a tuple index), `r[i]`, `r.len` — borrows the place it denotes, which is in the referent and not in the binding that holds `r`. The borrow is shared when `r` is a `&T`, and shared when `r` is a `&mut T` too unless the access is itself the place being assigned, which borrows exclusively. It is a temporary, so R1 ends it — at the read when what the access yields holds no reference, and at the end of its statement otherwise — and what the access yields is [types.md](types.md) §3's rule.
 - **R8.** `*r` on a `&T` or a `&mut T` is a place of the referent's type — the referent itself, not a copy of it — and it creates no borrow of its own: it uses the borrow `r` already holds, so R1–R3, R7, and [decision 0017](decisions/0017-a-copyable-read-ends-its-borrow-at-the-read.md) are unchanged. Reading it copies when the referent's type is copyable and moves when it is not (§2's table says which), and a move out of a live borrow is R2's refusal. `*r` on a `&mut T` is assignable (§6); `*r` on a `&T` is not. `*` on an operand that is not a reference is `WARP-E0101 type-mismatch`.
@@ -51,8 +51,9 @@ The rules are Rust's, with one simplification that makes them checkable per bloc
 ## 4. Lifetimes
 
 - A reference's lifetime is a parameter: `fn first<'a, T>(l: &'a List<T>) -> &'a T`.
-- Elision follows Rust's three rules: each elided parameter lifetime becomes its own parameter; if there is exactly one input lifetime it is the output's; if the receiver is `&self` or `&mut self`, its lifetime is the output's. Anything else must be written.
+- Elision follows Rust's three rules: each elided parameter lifetime becomes its own parameter; if there is exactly one input lifetime it is the output's; if the receiver is `&self` or `&mut self`, its lifetime is the output's. Anything else must be written, except a reference into program data ([types.md](types.md) §7), whose lifetime is the program's and is never written.
 - A declared type may hold references and then declares its lifetime parameters: `type Header<'src> { text: &'src String }`.
+- **Program data has the lifetime of the program.** The `String` a string literal names ([types.md](types.md) §7) is owned by no scope and dropped by nothing, so a reference to it outlives every scope: R5 never refuses one, no lifetime parameter names it, and a function returns one as `&T` without writing a lifetime.
 - Lifetimes are erased at run time. They are a checking device, not a runtime one.
 
 ## 5. Drops

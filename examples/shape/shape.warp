@@ -24,7 +24,7 @@ fn area(shape: &Shape) -> Int {
     }
 }
 
-fn quadrant(point: Point) -> String {
+fn quadrant(point: Point) -> &String {
     if point.x >= 0 && point.y >= 0 {
         "first"
     } else if point.x < 0 && point.y >= 0 {
