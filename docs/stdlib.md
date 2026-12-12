@@ -1,79 +1,40 @@
 # The standard library
 
-**Status:** draft for review. The enumeration [decision 0003](decisions/0003-the-standard-library-is-a-runtime.md) produces: every function in `std`, why each one cannot be Warp, and what is deliberately not there.
+**Status:** draft for review. The enumeration [decision 0003](decisions/0003-the-standard-library-is-a-runtime.md) produces: where its declarations are written, why each one cannot be Warp, and what is deliberately not there.
 
 `std` is not a convenience layer. It is the part of the system a Warp program cannot reach — the machine, the process, a value's representation, and deliberate abort. Everything else is Warp code, in libraries, governed by the same rules as any other Warp code: patched as a patch, checked by the checker, summarised in review.
 
 ## 1. How the surface is declared
 
-The module is Warp source, and its items have no bodies:
+The surface is one Warp source file, [`std/std.warp`](../std/std.warp), in the `warp` repository. Its first item is `module std`, and its remaining items are the declarations §2 names and the two error cases of §3.
 
-```warp
-module std
-
-pub primitive fn read_file(path: &String) -> Bytes | IoError effect {io}
-```
-
-- `primitive fn` is a function declaration without a body: parameters, return type, effect clause, and nothing else. It is the only item form that has no body, and a reviewer reading one knows immediately that the behaviour is not in the repository.
-- The declarations are parsed, resolved, and checked like any others, so both implementations see the same signatures and a mismatch in either is a parity difference rather than a silent divergence.
-- Calling one is an ordinary call: `std::read_file(&path)`.
-- `std` is always nameable. It is not imported (there is no `use`) and its name cannot be redefined.
+- **The pin is the source.** A compiler records the `warp` commit it implements in `SPEC.lock` and reads `std/std.warp` from that commit at that path ([repositories.md](repositories.md) §3). It holds no second copy: a `std` a compiler supplies from anywhere but that file is a bug in the compiler, not a different surface.
+- **The file is its own package root, so nothing here is an exception to the module rule.** A file checked without a manifest above it is its own root, and its module path is its stem ([files.md](files.md) §3): `std/std.warp` derives `std`, which is exactly what its `module` item says. The directory is named for the module so that the derivation is visible from the path, the way a corpus case's is ([corpus.md](corpus.md) §1).
+- **No package declares it.** A file in a package is a module of that package, and `std` is never one of them: a name whose first segment is `std` resolves against the pinned file whether the unit under check is a package directory, a lone file, or a corpus case, and a package file whose path from its root is `std` is `WARP-E0014 duplicate-module`, because the pinned file derives that path already ([files.md](files.md) §2).
+- **`primitive fn` is a declaration without a body** ([grammar.md](grammar.md) §2): parameters, return type, effect clause, and nothing else. It is the only item form that has no body, and a reviewer reading one knows immediately that the behaviour is not in the repository.
+- **The doc text carries the admission test.** Each item's one-line doc text says why the function cannot be written in Warp, so [decision 0003](decisions/0003-the-standard-library-is-a-runtime.md)'s test travels with the signature it admitted. A proposed item whose line cannot be written is an item the test rejects.
+- **The declarations are parsed, resolved, and checked like any others**, so both implementations read the same signatures from the same bytes at the same commit; a disagreement between what they read is a bug in one of them, not drift between two copies. Calling one is an ordinary call: `std::read_file(&path)`.
+- **`std` is always nameable.** It is not imported (there is no `use`) and its name cannot be redefined ([types.md](types.md) §10).
 
 ## 2. The surface
 
-Twelve functions, in four groups. Each is admitted by the test in decision 0003, and the test is the last column.
+The file is the surface. This section states the rules its items keep; it does not restate their signatures, because a second copy of a signature is a copy that can go stale. Twelve functions, in three groups:
 
-### Abort
+- **Abort** — `panic` and `assert`, with no effect clause. Each ends the program deliberately, which nothing else in the language can do.
+- **The machine** — `read_file`, `write_file`, `stdout_write`, and `stderr_write`, each declaring `effect {io}`. No function here declares `net` or `rand`: nothing in v1 performs them, so a program cannot exercise those tags. They remain in the tag set so that adding the functions that carry them is not a language change.
+- **Representation** — `bytes_of`, `string_from_bytes`, `slice_bytes`, `slice_string`, `push_bytes`, and `push_string`, with no effect clause. Each needs a value's representation, and a Warp program cannot observe one.
 
-| Declaration | Cannot be Warp because |
-| --- | --- |
-| `primitive fn panic(message: &String) -> Unit` | A program cannot end deliberately; there is no `unsafe`, so no other construct aborts on purpose. |
-| `primitive fn assert(condition: Bool) -> Unit` | Same, with the message a program chose not to write. |
-
-### The machine — `effect {io}`
-
-| Declaration | Cannot be Warp because |
-| --- | --- |
-| `primitive fn read_file(path: &String) -> Bytes \| IoError` | A program has no handle on the file system. |
-| `primitive fn write_file(path: &String, contents: &Bytes) -> Unit \| IoError` | Same. Writes a whole file; there is no append, because nothing in the toolchain's design needs one and one can rewrite a file it owns. |
-| `primitive fn stdout_write(bytes: &Bytes) -> Unit \| IoError` | A program has no handle on its own standard output. It takes `Bytes` rather than `String` so that a caller writes exactly what it meant, and so that non-text output needs no conversion. |
-| `primitive fn stderr_write(bytes: &Bytes) -> Unit \| IoError` | Same. |
-
-- No function here declares `net` or `rand`: nothing in v1 performs them, so a program cannot exercise those tags. They remain in the tag set so that adding the functions that carry them is not a language change.
-
-### The process
-
-Not a function: the entry point. `fn main(args: &List<String>) -> Int` receives the argument list and returns the exit status ([corpus.md](corpus.md) §1). There is no `std::argv`, no `std::exit`, and no environment access, because `main`'s two parameters are the whole process surface a compiler needs.
-
-### Representation
-
-| Declaration | Cannot be Warp because |
-| --- | --- |
-| `primitive fn bytes_of(text: &String) -> Bytes` | A `String`'s bytes cannot be observed from Warp; the two types are distinct and neither exposes representation. |
-| `primitive fn string_from_bytes(bytes: &Bytes) -> String \| NotUtf8` | Construction of a `String` requires that its contents are valid UTF-8, which only the runtime can establish in one pass. |
-| `primitive fn slice_bytes(bytes: &Bytes, from: U32, to: U32) -> Bytes` | There is no slice type (model.md §3), so a substring is a copy, and a copy needs the source's representation. |
-| `primitive fn slice_string(text: &String, from: U32, to: U32) -> String \| NotUtf8` | Same, and the boundaries must fall on character boundaries. |
-| `primitive fn push_bytes(buffer: &mut Bytes, more: &Bytes) -> Unit` | Growing a buffer is a representation change. |
-| `primitive fn push_string(buffer: &mut String, more: &String) -> Unit` | Same, with UTF-8 validity preserved by construction: both arguments are valid text. |
+Each function is admitted by the test in decision 0003, and the test's answer is the item's doc text in the file.
 
 - `from` and `to` are byte offsets. `from > to`, or a `to` past the end, is `WARP-E0205 slice-range` at check time where the offsets are literals, and aborts at run time where they are not.
 - Reading a byte is a **language operation**, not a function: `bytes[i]` and `text[i]` yield a `U32` in `0..=255`, and an index past the end aborts. Indexing is on the list of operations the checker reasons about, and a checker that understands `list[i]` gains nothing by not understanding `bytes[i]` ([types.md](types.md) §6).
 - Comparison of `String` and `Bytes` values is `==`, which is a language operation ([types.md](types.md) §7).
 
+**The process is not a function.** The entry point is `fn main(args: &List<String>) -> Int`, which receives the argument list and returns the exit status ([corpus.md](corpus.md) §1). There is no `std::argv`, no `std::exit`, and no environment access, because `main`'s two parameters are the whole process surface a compiler needs.
+
 ## 3. Error types
 
-```warp
-pub error IoError {
-    path: String
-    message: String
-}
-
-pub error NotUtf8 {
-    offset: U32
-}
-```
-
-They are ordinary error cases ([decision 0002](decisions/0002-error-cases-in-the-return-type.md)) and are matched like any other. `IoError` carries the path, so a caller that concatenated two reads can tell which failed without re-deriving it.
+`IoError` and `NotUtf8` are `pub error` items in the same file, and the signatures in §2 name them. They are ordinary error cases ([decision 0002](decisions/0002-error-cases-in-the-return-type.md)) and are matched like any other. `IoError` carries the path, so a caller that concatenated two reads can tell which failed without re-deriving it.
 
 ## 4. What is not here
 
