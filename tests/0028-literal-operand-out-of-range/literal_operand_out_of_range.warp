@@ -1,0 +1,5 @@
+module literal_operand_out_of_range
+
+fn add(n: U32) -> U32 {
+    4294967296 + n
+}

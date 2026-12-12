@@ -27,8 +27,8 @@ import sys
 EXAMPLES = "examples"
 TESTS = "tests"
 MANIFEST = "warp.toml"
-EXAMPLES_FLOOR = 10
-TESTS_FLOOR = 23
+EXAMPLES_FLOOR = 11
+TESTS_FLOOR = 24
 
 
 def tracked_files():
