@@ -16,10 +16,10 @@ A type is an interface: it is what an agent reads before editing an item and wha
 | `Int` | signed, 64-bit, two's complement | yes |
 | `U32` | unsigned, 32-bit | yes |
 | `F64` | IEEE 754 binary64 | yes |
-| `Unit` | the empty tuple, `()` | yes |
 | `String` | UTF-8 text, owned | moves |
 | `Bytes` | byte sequence, owned | moves |
 
+- The unit type is written `()`: the empty tuple of §3, and the type of a block with no trailing expression ([grammar.md](grammar.md) §4). It is not a primitive name. `Unit` is not a name the language declares: unless a package declares a type called `Unit`, `-> Unit` is a type path that resolves to no item, which is `WARP-E0102 unresolved-name` (§10), not the unit type.
 - `.len` is a built-in field on `String`, `Bytes`, `List<T>`, and `Map<K, V>`, and it is a `U32` on every type that has it: the number of bytes for `String` and `Bytes` and the number of elements otherwise. It is a field, not a call, because there is no method syntax (§12), and it is a `U32` on a reference to one of those types as well (§3).
 - There is no `Char`. Text is `String`, and a character is a convention over its bytes.
 - Integer arithmetic is defined only between values of the same type (§7). There is no implicit widening, narrowing, or sign change.
