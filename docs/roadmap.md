@@ -42,7 +42,6 @@ A milestone is a unit of "done": it states what it delivers, the exit criteria a
 | Milestone | Repository | Delivers | Depends on |
 | --- | --- | --- | --- |
 | 5 | `warpboot` | Identity, `patch`, revisions, and the structural merge check | 4 |
-| 5 | `warpboot` | Identity, `patch`, revisions, and the structural merge check | 4 |
 | 6 | `warpboot` | Checking: names, types, effects, contracts, examples, and the speed gate | 5 |
 
 ### 3.3 The milestones, defined
