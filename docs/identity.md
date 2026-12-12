@@ -98,7 +98,7 @@ module block = <module path> \n
 **The incremental unit is the item.** Module granularity was the cheaper option and Q3 left it open; item granularity is what G6 promises, and the cost it warned about — interfaces must be exact — is paid here:
 
 - An item's **interface** is its signature: parameter and return types, its effect set, its contract clauses, its type parameters, and its visibility.
-- An interface digest is the SHA-256 of the canonical bytes of that signature **after substituting, for every declared type named in it, that type's representation digest** — the digest of its fields and variants, recursively. The substitution is what makes the cache sound: adding a field to `Header` changes what a caller of `parse_header` must know even though `parse_header`'s own text is untouched.
+- An interface digest is the SHA-256 of the canonical bytes of that signature **after substituting, for every declared type named in it, that type's representation digest** — the digest of its fields and variants, recursively ([decision 0024](decisions/0024-a-representation-digest-covers-the-declarations-it-reaches.md)). The substitution is what makes the cache sound: adding a field to `Header` changes what a caller of `parse_header` must know even though `parse_header`'s own text is untouched. **What stands in the replaced position is settled below** ([decision 0025](decisions/0025-a-substituted-type-keeps-its-path-and-its-arguments.md)): the head of the `named` node only, so that the arguments the source wrote survive and `Pair<U32>` is not `Pair<String>`.
 - A type's **representation digest** covers what a user of the type can come to know: the declaration and every declaration it reaches, as §7 of [grammar](grammar.md) writes each of them, with the declaration's own `name` left out and every reference written as a path. It is a second digest with a second job — the item digest of §5 covers the name and the revision moves ([decision 0011](decisions/0011-the-digest-covers-the-whole-node.md)) — and its preimage, and the reason a declaration that contains itself terminates, are settled below ([decision 0024](decisions/0024-a-representation-digest-covers-the-declarations-it-reaches.md)).
 - Bodies are not in an interface, and neither are doc text, remarks, examples, or instructions: changing a body never invalidates a caller, and changing an example invalidates only the item that owns it.
 - A check is keyed by `(item digest, sorted interface digests of every item and type the item names directly, checker version)`. Two clients at the same revision get the same key, which is what makes a shared cache answer the same question twice.
@@ -127,6 +127,32 @@ For `type Header { magic: U32 }` in module `header` the preimage is one entry, a
 ```
 
 **A rename is visible to every item that writes the type's name.** An entry carries the declaration's path and so does every reference in the set, so renaming a type moves its own digest, the digest of every declaration above it, and the interface digest of every signature that names any of them. What the exclusion of `name` buys is narrower than it looks and is worth stating: a path is how a type is written ([types.md](types.md) §10), a rename leaves every item that wrote the old path naming nothing until `check` reports `WARP-E0102 unresolved-name` for it, and a cached answer for such an item must not survive. A rename therefore costs every item whose text names the type, which is exactly the set of items the rename breaks.
+
+### The substituted form
+
+A `named` type that resolves to a declaration is written, wherever a type stands, as
+
+```
+{"kind":"representation_ref","path":[ …the declaration's module path… ],"digest":"…","args":[ …the written arguments, substituted… ]}
+```
+
+- **The head is replaced and the arguments are kept.** `Pair<U32>` and `Pair<String>` differ in `args` and nowhere else. Dropping them would give one digest to two instantiations, and a caller passing the old one would never be rechecked — `WARP-E0101 type-mismatch` answered from a cache with a green.
+- **`path` is the resolved declaration's module path**, so `Span` written inside module `header` and `header::Span` written anywhere are one form, and `IoError` inside `std` and `std::IoError` elsewhere are one: two spellings of one type ([types.md](types.md) §10) do not become two digests. The path is also what tells `Meters` from `Feet` — two types with one shape are two types ([types.md](types.md) §4), and the shape alone is one digest.
+- **`digest` is that declaration's representation digest**, written in full, `sha256:` and lowercase hex.
+- **`args` holds the arguments the source wrote**, in source order, each substituted by this rule, and `[]` when none is written.
+- **A `named` that resolves to no declaration is written as the tree has it**, with only its `args` substituted: a type parameter, the built-in `List` or `Map` ([types.md](types.md) §2), or a name that resolves to nothing. `List<Header>` is therefore a `named` node for `List` with one substituted argument.
+- **Every key is present, in the order above.** The object is not a node of the tree — no `.warp` file contains it, the printer has no rule for it, and no patch carries it — and its `kind` is no table's name, which is how a reader is told so.
+
+A reference, a union, a tuple, or a function type is not substituted: each is written as §7 of [grammar](grammar.md) writes it, with the substitution applied wherever a declared type stands inside it.
+
+The interface digest's preimage is the item's `signature` node — [decision 0007](decisions/0007-a-patch-carries-canonical-subtrees.md)'s keys for its kind, `kind` first and in §7's order — substituted throughout and hashed as `sha256:` plus hex. For module `header`'s `parse_header`, whose return type is `Header | BadMagic`, it is 548 bytes and hashes to `sha256:b3110a4c0c3ca140a4255cc76833a5110218a2cfb69ee2541d61980f87239d75`:
+
+```json
+{"kind":"fn","public":true,"name":"parse_header","type_params":[],"params":[{"name":"bytes","ty":{"kind":"ref","lifetime":null,"ty":{"kind":"prim","name":"Bytes"}}}],"returns":{"kind":"union","arms":[{"kind":"representation_ref","path":["header","Header"],"digest":"sha256:b5c28b4283a38c372293783ecc5a505c81c8a6cf4029e65789c10f8870673c98","args":[]},{"kind":"representation_ref","path":["header","BadMagic"],"digest":"sha256:08465992524da7390563383c629980f29b46fb13e7042e87356577c46d7f6f6d","args":[]}]},"effects":[],"requires":null,"ensures":null}
+```
+
+Its `body`, `examples`, `doc`, and `remark` keys are absent, because a body is not in an interface and neither is documentation, so editing either rechecks no caller.
+
 
 ## 8. What this makes possible
 
