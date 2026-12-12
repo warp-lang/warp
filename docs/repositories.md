@@ -24,6 +24,7 @@ The reason is not tidiness. The contract is only stable if the implementation ca
 
 Each compiler records the `warp` commit it implements against in `SPEC.lock`: one line, the SHA. CI checks out `warp` at that commit and runs the corpus (§4) and the contract tests against it.
 
+- A compiler reads `std`'s declarations from the same checkout: `std/std.warp` at the pinned commit is the whole surface, and there is no second copy of it anywhere ([stdlib.md](stdlib.md) §1).
 - A compiler change that depends on a specification change bumps `SPEC.lock` in the same PR, and that PR says which `warp` PR it depends on.
 - Nothing is vendored and there is no submodule: one source of truth, and the pin is visible in the review.
 - Moving the pin for any other reason is its own issue and its own PR, so a spec change never arrives as a side effect of an unrelated compiler change.

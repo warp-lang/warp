@@ -111,7 +111,7 @@ A type has one string form. Diagnostics carry it in `types.expected` and `types.
 - Items are private to their module unless written `pub`. A private item used from another module is `WARP-E0304 private-item`.
 - There is no `use`, no re-export, and no type alias: a name is written by its full `module::name` path. The cost is verbosity in `warpc`'s own source. The reason is R1 — an import is a second way to spell a name, and its scope is invisible from the item that uses it.
 - A name that resolves to no item in scope is `WARP-E0102 unresolved-name`, whether it stands in a type, an expression, or a pattern ([grammar.md](grammar.md) §6).
-- `std` is the one module the toolchain provides: it is always resolvable, it needs no declaration, and its name cannot be redefined. It holds only the operations a Warp program cannot express ([stdlib.md](stdlib.md)).
+- `std` is the one module no package declares: it is the module [`std/std.warp`](../std/std.warp) declares in `warp`, read from the commit a compiler's `SPEC.lock` names ([stdlib.md](stdlib.md) §1, [decision 0016](decisions/0016-std-is-one-file-in-the-pin.md)). It is always resolvable, it needs no declaration in the package that names it, and its name cannot be redefined ([files.md](files.md) §2). It holds only the operations a Warp program cannot express ([decision 0003](decisions/0003-the-standard-library-is-a-runtime.md)).
 
 ## 11. Deliberately absent
 
