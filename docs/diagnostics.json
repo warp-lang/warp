@@ -1,0 +1,674 @@
+{
+  "codes": [
+    {
+      "code": "WARP-E0001",
+      "severity": "error",
+      "template": "bad-escape",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "grammar.md",
+          "sections": "§1"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0002",
+      "severity": "error",
+      "template": "unexpected-semicolon",
+      "params": [],
+      "fix": true,
+      "governed_by": [
+        {
+          "document": "grammar.md",
+          "sections": "§1"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0003",
+      "severity": "error",
+      "template": "misplaced-comment",
+      "params": [],
+      "fix": true,
+      "governed_by": [
+        {
+          "document": "grammar.md",
+          "sections": "§2.1"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0004",
+      "severity": "error",
+      "template": "empty-effect-set",
+      "params": [],
+      "fix": true,
+      "governed_by": [
+        {
+          "document": "grammar.md",
+          "sections": "§2"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0005",
+      "severity": "error",
+      "template": "mixed-type-body",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "grammar.md",
+          "sections": "§2"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0006",
+      "severity": "error",
+      "template": "orphan-example",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "grammar.md",
+          "sections": "§2"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0007",
+      "severity": "error",
+      "template": "chained-comparison",
+      "params": [],
+      "fix": true,
+      "governed_by": [
+        {
+          "document": "grammar.md",
+          "sections": "§5"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0008",
+      "severity": "error",
+      "template": "missing-body",
+      "params": [],
+      "fix": true,
+      "governed_by": [
+        {
+          "document": "grammar.md",
+          "sections": "§2"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0009",
+      "severity": "error",
+      "template": "not-utf8",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "files.md",
+          "sections": "§1"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0010",
+      "severity": "error",
+      "template": "byte-order-mark",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "files.md",
+          "sections": "§1"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0011",
+      "severity": "error",
+      "template": "missing-final-newline",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "files.md",
+          "sections": "§1"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0012",
+      "severity": "error",
+      "template": "invalid-character",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "files.md",
+          "sections": "§1"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0013",
+      "severity": "error",
+      "template": "bad-file-name",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "files.md",
+          "sections": "§2"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0014",
+      "severity": "error",
+      "template": "duplicate-module",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "files.md",
+          "sections": "§2"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0015",
+      "severity": "error",
+      "template": "unknown-manifest-key",
+      "params": [],
+      "fix": true,
+      "governed_by": [
+        {
+          "document": "files.md",
+          "sections": "§3"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0016",
+      "severity": "error",
+      "template": "missing-module-declaration",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "files.md",
+          "sections": "§5"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0017",
+      "severity": "error",
+      "template": "unknown-character",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "grammar.md",
+          "sections": "§1"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0018",
+      "severity": "error",
+      "template": "unterminated-string",
+      "params": [
+        "offset"
+      ],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "grammar.md",
+          "sections": "§1"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0019",
+      "severity": "error",
+      "template": "unexpected-token",
+      "params": [
+        "allowed",
+        "found"
+      ],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "grammar.md",
+          "sections": "§2–§6"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0020",
+      "severity": "error",
+      "template": "unclosed-delimiter",
+      "params": [
+        "delimiter",
+        "at"
+      ],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "grammar.md",
+          "sections": "§4"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0101",
+      "severity": "error",
+      "template": "type-mismatch",
+      "params": [
+        "types.expected",
+        "types.found"
+      ],
+      "fix": true,
+      "governed_by": [
+        {
+          "document": "types.md",
+          "sections": "§7, §9"
+        },
+        {
+          "document": "model.md",
+          "sections": "§10"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0102",
+      "severity": "error",
+      "template": "unresolved-name",
+      "params": [
+        "path"
+      ],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "types.md",
+          "sections": "§10"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0103",
+      "severity": "error",
+      "template": "argument-count-mismatch",
+      "params": [
+        "callee",
+        "takes",
+        "given"
+      ],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "types.md",
+          "sections": "§3"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0132",
+      "severity": "error",
+      "template": "effect-not-declared",
+      "params": [
+        "effect",
+        "callee"
+      ],
+      "fix": true,
+      "governed_by": [
+        {
+          "document": "model.md",
+          "sections": "§9"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0201",
+      "severity": "error",
+      "template": "use-after-move",
+      "params": [],
+      "fix": true,
+      "governed_by": [
+        {
+          "document": "model.md",
+          "sections": "§2"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0202",
+      "severity": "error",
+      "template": "partial-move",
+      "params": [],
+      "fix": true,
+      "governed_by": [
+        {
+          "document": "model.md",
+          "sections": "§2"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0203",
+      "severity": "error",
+      "template": "literal-out-of-range",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "types.md",
+          "sections": "§7"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0204",
+      "severity": "error",
+      "template": "ambiguous-generic",
+      "params": [],
+      "fix": true,
+      "governed_by": [
+        {
+          "document": "types.md",
+          "sections": "§8"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0205",
+      "severity": "error",
+      "template": "slice-range",
+      "params": [],
+      "fix": true,
+      "governed_by": [
+        {
+          "document": "stdlib.md",
+          "sections": "§2"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0206",
+      "severity": "error",
+      "template": "use-while-borrowed",
+      "params": [
+        "place",
+        "borrow"
+      ],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "model.md",
+          "sections": "§3 R1–R3, R7"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0207",
+      "severity": "error",
+      "template": "assignment-to-immutable",
+      "params": [
+        "place"
+      ],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "model.md",
+          "sections": "§6"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0208",
+      "severity": "error",
+      "template": "reference-outlives-referent",
+      "params": [
+        "place"
+      ],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "model.md",
+          "sections": "§3 R1, R5; §4"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0209",
+      "severity": "error",
+      "template": "returned-reference-not-derived",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "model.md",
+          "sections": "§3 R5; §4"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0301",
+      "severity": "error",
+      "template": "recursive-type",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "types.md",
+          "sections": "§4"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0302",
+      "severity": "error",
+      "template": "unhashable-key",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "types.md",
+          "sections": "§6"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0303",
+      "severity": "error",
+      "template": "module-path-mismatch",
+      "params": [],
+      "fix": true,
+      "governed_by": [
+        {
+          "document": "types.md",
+          "sections": "§10"
+        },
+        {
+          "document": "files.md",
+          "sections": "§2"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0304",
+      "severity": "error",
+      "template": "private-item",
+      "params": [],
+      "fix": true,
+      "governed_by": [
+        {
+          "document": "types.md",
+          "sections": "§10"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0401",
+      "severity": "error",
+      "template": "effect-in-contract",
+      "params": [
+        "effect",
+        "callee"
+      ],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "model.md",
+          "sections": "§10"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0412",
+      "severity": "error",
+      "template": "unresolved-instruction-reference",
+      "params": [],
+      "fix": true,
+      "governed_by": [
+        {
+          "document": "toolchain-api.md",
+          "sections": "§2.1"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0501",
+      "severity": "error",
+      "template": "unknown-item",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "toolchain-api.md",
+          "sections": "§4"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0502",
+      "severity": "error",
+      "template": "expectation-mismatch",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "toolchain-api.md",
+          "sections": "§3"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0503",
+      "severity": "error",
+      "template": "not-replaceable",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "decisions/0007-a-patch-carries-canonical-subtrees.md",
+          "sections": ""
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0504",
+      "severity": "error",
+      "template": "malformed-subtree",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "decisions/0007-a-patch-carries-canonical-subtrees.md",
+          "sections": ""
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0505",
+      "severity": "error",
+      "template": "name-in-use",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "identity.md",
+          "sections": "§3"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0506",
+      "severity": "error",
+      "template": "module-has-no-tree",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "files.md",
+          "sections": "§5"
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0507",
+      "severity": "error",
+      "template": "item-still-referenced",
+      "params": [],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "toolchain-api.md",
+          "sections": "§4"
+        },
+        {
+          "document": "decisions/0010-a-rename-and-a-deletion-are-edits-of-their-own.md",
+          "sections": ""
+        }
+      ]
+    },
+    {
+      "code": "WARP-E0508",
+      "severity": "error",
+      "template": "record-disagrees-with-tree",
+      "params": [
+        "item",
+        "record",
+        "tree"
+      ],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "identity.md",
+          "sections": "§4"
+        }
+      ]
+    },
+    {
+      "code": "WARP-W0001",
+      "severity": "warning",
+      "template": "no-evidence-for-public-item",
+      "params": [],
+      "fix": true,
+      "governed_by": [
+        {
+          "document": "syntax.md",
+          "sections": "R12"
+        }
+      ]
+    }
+  ]
+}
