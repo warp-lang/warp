@@ -27,33 +27,44 @@ w1:kb4m2nq7v3x0t8z5r1y6p9cwsd
 - The preimage is the UTF-8 bytes of:
 
   ```
-  warp-item-1 \n <kind> \n <module> \n <birth name> \n <birth ordinal>
+  warp-item-1 \n <kind> \n <birth module> \n <birth name> \n <birth ordinal>
   ```
 
-  where `kind` is `function`, `type`, `error`, `constant`, `instruction`, or `skill` — the item kinds of the contract's §1, because an `example` is a part of the item above it and has no ID of its own; `module` is the item's module path at birth; `birth name` is its name at birth; and `birth ordinal` is the smallest non-negative integer for which no record already exists for that kind, module, and name.
-- The ID therefore depends only on the identity an item was born with, never on its current name, module, or content. A body edit cannot change it, and neither can a rename.
-- Two items cannot collide without a SHA-256 collision; two items of the same kind and name in the same module differ by ordinal, which is how re-creating deleted code produces a new ID (contract §2).
+  where `kind` is `function`, `type`, `error`, `constant`, `instruction`, or `skill` — the item kinds of the contract's §1, because an `example` is a part of the item above it and has no ID of its own; `birth module` is the item's module path at birth; `birth name` is its name at birth; and `birth ordinal` is the smallest non-negative integer that no record already claims for that `kind`, `birth module`, and `birth name`. The search reads the records' **birth facts** and nothing else (§3): a record claims the ordinal it was born with while it lives and after it is retired, and a record whose item has moved goes on claiming it, because a move rewrites where the item is and never what it was born as.
+- The ID therefore depends only on the identity an item was born with, never on its current name, module, or content. A body edit cannot change it, neither can a rename, and neither can a move: all three change the tree or the record's current location, and the preimage reads four facts none of them writes.
+- Two items cannot collide without a SHA-256 collision; two items of the same kind, birth module, and birth name differ by ordinal, which is how re-creating deleted code produces a new ID (contract §2).
+- **The record carries those four facts** (§3), so a clone can check every file name in `ids/` against the facts its record holds without reading the tree, and a record's file name is the ID its own four facts derive.
 
 ## 3. The record
 
 Every item has one record file: `ids/<26-character id>.id` in the package root, canonical JSON, one line:
 
 ```json
-{"kind":"function","module":"header","birth":"parse_header","ordinal":0,"name":"parse_header","retired":false}
+{"kind":"function","birth_module":"header","birth_name":"parse_header","ordinal":0,"module":"http","name":"read_header","retired":false}
 ```
 
-- `module` and `name` are the item's **current** location; `birth` and `ordinal` are immutable. A rename rewrites `name`; a move rewrites `module`.
+- The keys stand in that order, and every one of them is present: the record is one line whose bytes two branches registering the same item must both produce, so its order is fixed here rather than by whichever JSON writer the toolchain uses.
+- **A record holds two kinds of fact, and only one of them moves.**
+
+  | Keys | What they are | What writes them |
+  | --- | --- | --- |
+  | `kind`, `birth_module`, `birth_name`, `ordinal` | the item's **birth facts** — the four values §2's preimage reads, in the preimage's order | nothing: written once, when the item is registered (§4) |
+  | `module`, `name` | the item's **current location** | a move rewrites `module`; a rename rewrites `name` ([contract](toolchain-api.md) §4) |
+  | `retired` | whether the ID is spent | a deletion sets it; a revert restores it (§4) |
+
+- **A move rewrites `module` and nothing else; a rename rewrites `name` and nothing else.** No edit, no merge, no repair, and no re-reading of the tree may write a birth fact. `kind`, `birth_module`, `birth_name`, and `ordinal` are fixed at registration, and the only two ways a record stops saying them are a new record — a new birth, with a new ID — and the deletion of this one, which spends the ID. That is what keeps §2 true: an ordinal is claimed by the item that was born with it, wherever that item stands now and whether or not it still lives.
 - **The records are committed, and they are part of the package.** `ids/` sits beside the modules ([files.md](files.md) §3), and the commit that registers an item is the commit that adds its record, so a clone reproduces every ID from the files it checked out, a rename appears in a diff as one rewritten line, and CI can check that a merge kept an item's identity. A record is not a cache the toolchain could rebuild on demand: it is the identity, and §4 reads it as one ([decision 0012](decisions/0012-a-record-is-the-identity.md)).
 - **One file per item is what makes this mergeable.** Two agents renaming two different items touch two different files and never conflict. A rename in one branch and an edit in another touch no common file. Only two renames of the same item conflict, and that conflict is correct. The cost is file count — one small file per item, in warpc's case a few hundred — which is a directory listing at read time.
 - A record is written by the toolchain when the item is registered (§4) and on every rename or move it performs.
-- Registering is idempotent: the record's content is fixed by the item's kind, module, and birth name and by the ordinals no record claims, so two branches registering the same new item write identical bytes and a merge keeps one copy.
+- Registering is idempotent: the record's content is fixed by the item's kind, its birth module and birth name, and the ordinals no record claims — and an item being registered for the first time is born where it stands, so its birth facts are its current place — so two branches registering the same new item write identical bytes and a merge keeps one copy.
+- This is the record's whole shape: seven keys, in that order, every one of them present. A file in `ids/` that is missing one of them — in particular a `birth_module` or a `birth_name` — is not a record in this form, and reading it as a birth at its current place is the mistake §2 rules out.
 
 ## 4. Reading identity from the records
 
 The tree says what the code is; the records say which item it is. For each item in the tree, in file order:
 
-1. If a **live** record — one whose `retired` is `false` — has the item's `kind`, `module`, and `name`, the item has that record's ID, which is its file name.
-2. An item no live record names is **unregistered**: its ID is derived as a birth (§2), using the smallest ordinal no record claims for that kind, module, and name. A retired record goes on claiming its ordinal, so re-created code gets a new ID and never the spent one, and the derivation is the same in every clone because the records it counts are the ones committed beside it.
+1. If a **live** record — one whose `retired` is `false` — has the item's `kind`, `module`, and `name`, which is the record's current location (§3), the item has that record's ID, which is its file name.
+2. An item no live record names is **unregistered**: its ID is derived as a birth (§2), using the smallest ordinal no record claims for that kind and for the module and name the item has now — an unregistered item has no other place to have been born at, and the record written for it will say so. The ordinal is searched over the records' **birth facts**, never over where their items currently stand: a retired record goes on claiming its ordinal, and a record whose item has moved goes on claiming the one it was born with, so re-created code gets a new ID and never the spent one, and the derivation is the same in every clone because the records it counts are the ones committed beside it.
 3. **A live record that does not name exactly one item is an error**, `WARP-E0508 record-disagrees-with-tree` ([diagnostics.md](diagnostics.md) §3), and never something to reconcile: the toolchain cannot know whether the tree or the record is right, and the two readings are opposite repairs — renaming the item back, or retiring the record and giving the code a new ID. It carries `item`, the ID its file name gives it; `record`, the record's value; and `tree`, the item the tree holds at the record's `module` and `name`, as its ID and kind, or `null` where it holds none. Two live records that name one item are the same disagreement seen from each of them, and each produces its own diagnostic.
 4. A retired record names nothing and is not checked: its `name` and `module` are where the item was, and the deletion that retired it was a patch.
 
