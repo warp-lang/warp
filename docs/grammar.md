@@ -151,7 +151,7 @@ continue_statement = "continue"
 ```
 
 - **A newline ends a statement** (R3). One statement per line, no terminator, and no insertion: the line break is the separator, and the grammar never continues a statement past a line it could have ended there. The printer never wraps (§8), so printed code never depends on this rule.
-- The last expression of a block, when it is not a statement, is the block's value. A block with no trailing expression has type `Unit`. A statement-position expression's value is discarded.
+- The last expression of a block, when it is not a statement, is the block's value. A block with no trailing expression has type `()`. A statement-position expression's value is discarded.
 - `assign_statement` is an expression followed by `=`; the checker requires the left side to be a place ([model.md](model.md) §3). This is the one place the parser looks ahead.
 
 ## 5. Expressions

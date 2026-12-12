@@ -20,7 +20,7 @@ A value is **copyable** or it **moves**, and nothing opts in.
 
 | Copyable | Moves |
 | --- | --- |
-| `Bool`, `Int`, `U32`, `F64`, `Unit`, and tuples of copyable values | everything else: `String`, `Bytes`, `List<T>`, `Map<K, V>`, declared types, function values |
+| `Bool`, `Int`, `U32`, `F64`, and tuples of copyable values | everything else: `String`, `Bytes`, `List<T>`, `Map<K, V>`, declared types, function values |
 
 - Passing a copyable value to a parameter or assigning it copies it. It may be used again.
 - Passing or assigning anything else **moves** it. Using the source after the move is `WARP-E0201 use-after-move`, with a fix that inserts `.clone()`.
