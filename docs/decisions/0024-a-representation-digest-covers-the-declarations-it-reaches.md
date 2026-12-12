@@ -84,7 +84,17 @@ type Header {
 {"kind":"representation","types":[{"kind":"type","path":["header","Header"],"public":false,"type_params":[],"fields":[{"name":"span","ty":{"kind":"named","path":["header","Span"],"args":[]}}],"variants":[]},{"kind":"type","path":["header","Span"],"public":false,"type_params":[],"fields":[{"name":"from","ty":{"kind":"prim","name":"U32"}},{"name":"to","ty":{"kind":"prim","name":"U32"}}],"variants":[]}]}
 ```
 
-Rename `Span`'s field `from` to `start`, touching nothing in `Header`, and `RD(Header)` becomes `sha256:28410b6e04ee9a8f55f910a1474dbd56b27d8554a4f993ddff4b4a6433715661` — the `Header` entry is byte-identical in the two preimages and the `Span` entry is what changed. `RD(Span)` is a third object (`sha256:032cefc3…`), because a representation digest is of a declaration and its reachable set, not of a whole package.
+Rename `Span`'s field `from` to `start`, touching nothing in `Header`, and `RD(Header)` becomes `sha256:28410b6e04ee9a8f55f910a1474dbd56b27d8554a4f993ddff4b4a6433715661`. The `Header` entry is byte-identical in the two preimages; the `Span` entry is what changed:
+
+```json
+{"kind":"representation","types":[{"kind":"type","path":["header","Header"],"public":false,"type_params":[],"fields":[{"name":"span","ty":{"kind":"named","path":["header","Span"],"args":[]}}],"variants":[]},{"kind":"type","path":["header","Span"],"public":false,"type_params":[],"fields":[{"name":"start","ty":{"kind":"prim","name":"U32"}},{"name":"to","ty":{"kind":"prim","name":"U32"}}],"variants":[]}]}
+```
+
+`RD(Span)` is a third object, because a representation digest is of a declaration and its reachable set and not of a whole package. It is one entry and 231 bytes, and it hashes to `sha256:032cefc377a6cf0b34ac8e2f367ae002b00a50b5fae95c5ea99652e411a7d78e`:
+
+```json
+{"kind":"representation","types":[{"kind":"type","path":["header","Span"],"public":false,"type_params":[],"fields":[{"name":"from","ty":{"kind":"prim","name":"U32"}},{"name":"to","ty":{"kind":"prim","name":"U32"}}],"variants":[]}]}
+```
 
 ## Why
 
