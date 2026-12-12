@@ -333,6 +333,10 @@
         {
           "document": "model.md",
           "sections": "§9"
+        },
+        {
+          "document": "files.md",
+          "sections": "§4"
         }
       ]
     },

@@ -92,7 +92,7 @@ A program aborts — the `panic` outcome — for exactly these reasons, and the 
 - Effects are **declared and not inferred**. Omitting one the body performs is `WARP-E0132 effect-not-declared`, with a fix that adds it.
 - **Over-declaring is allowed.** A function may declare `io` before its body uses it; callers never change. This is deliberate: an effect a function might need is part of its interface, and forcing an interface edit plus every dependent edit for one call is exactly the churn the summary exists to avoid.
 - A function's body may call only functions whose declared effects are a subset of its own.
-- `main` may declare any subset. The runtime provides the process's arguments and exit status; nothing else is ambient.
+- **The entry point is checked like any other function.** `main` ([files.md](files.md) §4) is a function like the one above, with no exemption: a `main` that performs `io` and declares none is `WARP-E0132 effect-not-declared`, with the same fix — add the effect to its signature — as any other function. What is unconstrained about it is the *set* it declares — files.md §4's "any effects" is any subset of the three tags — so over-declaring on `main` is the bullet above this one, not an exemption from it. The runtime provides the process's arguments and exit status; nothing else is ambient.
 
 ## 10. Contracts are checked at run time
 
