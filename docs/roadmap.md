@@ -6,7 +6,7 @@ This is a claim, not a promise. The specification is the commitment: a row here 
 
 ## 1. Status vocabulary
 
-Four words, and nothing else:
+Five words, and nothing else:
 
 | Status | Means |
 | --- | --- |
@@ -14,8 +14,9 @@ Four words, and nothing else:
 | `specified` | Written into the specification, marked with the version it belongs to, implemented nowhere. |
 | `building` | Implemented in at least one compiler; not yet passing the corpus in every repository. |
 | `shipped` | Released: every required check passes, in every repository, at the version named. |
+| `done` | A milestone whose exit criteria pass on `main` in the repositories it names. Not released, so it holds no version. |
 
-A feature moves left to right and never back. If it needs to move back, it was two features.
+A feature moves left to right and never back. If it needs to move back, it was two features. `done` is the milestone's word, not a stop on that line: a milestone is `planned`, then `building` when it starts (§5), then `done` when its exit criteria pass on `main`.
 
 ## 2. The language is at 0.1.0
 
@@ -171,7 +172,7 @@ It also made a gap visible in §7 rather than in the code: an item's `remarks` l
 **Delivers**
 
 - **Name resolution**, with visibility, module paths, and the `std` module's declarations.
-- **Types**: the rules of [types.md](types.md) — primitives, nominal types, references and lifetimes, generics, the two collections, literals, casts, and rendering — including the interface digest of its §7, so that a check is cached by item and reused.
+- **Types**: the rules of [types.md](types.md) — primitives, nominal types, references and lifetimes, generics, the two collections, literals, casts, and rendering — including the interface digest [identity.md](identity.md) §7 defines, so that a check is cached by item and reused.
 - **Effects**: declared, never inferred, over-declared freely ([model.md](model.md) §9).
 - **Contracts and examples**: `requires` and `ensures` type-checked against their parameters and `result`, examples collected into their item.
 - **Every `1xxx`, `2xxx`, `3xxx`, and `4xxx` code** in [diagnostics.md](diagnostics.md) §3, each with the fix the catalog promises.
