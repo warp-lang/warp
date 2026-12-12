@@ -6,10 +6,10 @@ The project has two things to version and, until now, one and a half schemes. Th
 
 ## 1. Two versions
 
-- **The language version** covers everything a program is written against: the grammar, the type system, the execution model, the standard surface, and the diagnostic codes.
+- **The language version** covers everything a program is written against: the grammar, the type system, the execution model, the standard surface, and the conditions a program can be refused for — the conditions, not the codes that name them.
 - **The contract version** covers everything an agent exchanges: the objects in [toolchain-api.md](toolchain-api.md), their fields, their codes and templates, and the transports that carry them.
 
-They are independent, and the independence is the point: a summary can gain a field without any program changing, and a syntax addition that changes no object can land without a client noticing.
+They are independent, and the independence is the point: a summary can gain a field without any program changing, and a syntax addition that changes no object can land without a client noticing. A code sits on the contract's side: it is the name of a report, not a rule, so adding one changes no rule about which programs are valid — a warning refuses nothing, and an error reports a condition some rule already refuses — and it moves the contract's version alone (§2, §7).
 
 ## 2. One scheme, for both
 
@@ -34,6 +34,8 @@ The language is at **0.1.0**: everything in this repository is specified and not
 The contract does not get that latitude: it is at `3.1.0` because it is a published interface even though no implementation ships yet, and [decision 0005](decisions/0005-a-span-names-an-item-or-a-file.md) is the first change to pay for it — a shape change with no implementations and no clients still moved the major, rather than being excused as a pre-release edit.
 
 [Decision 0009](decisions/0009-a-pattern-names-a-case-the-way-a-type-does.md) is the second. §6's `pattern` gained the qualified form, and §7's pattern `variant` node carries a `path` where it carried a `name` ([grammar.md](grammar.md) §7) — a field removed and retyped, so the contract moved from `2.3.0` to `3.0.0` in that decision's own pull request. What moved with the number: the header of [toolchain-api.md](toolchain-api.md), the `contract` field of every example object in it, [corpus.md](corpus.md) §3's example, [roadmap.md](roadmap.md) §2's sentence, and the sixteen `tests/*/expected.json` files. A client that read `variant.name` is the client this major is for.
+
+Nine codes catalogued after that cut ([#193](https://github.com/warp-lang/warp/issues/193)) are the third: one move took the contract from `3.0.0` to `3.1.0`, and the language did not move with it, because §7 prices a code as the contract's. It moved the same places 0009's did — the header of [toolchain-api.md](toolchain-api.md) and the `contract` field of every example object in it, [corpus.md](corpus.md) §3's example, [roadmap.md](roadmap.md) §2's sentence, and the sixteen `tests/*/expected.json` files.
 
 ## 4. Compatibility between the two
 
@@ -66,7 +68,7 @@ The reason the versions are independent is this: the specification may describe 
 
 | Version | Where |
 | --- | --- |
-| Language | `VERSION` at the root of `warp`, one line: `0.1.0`. A compiler's language version is the commit its `SPEC.lock` names, so the file states what that commit holds. |
+| Language | `VERSION` at the root of `warp`, one line: `0.1.0`. A compiler's language version is the commit its `SPEC.lock` names, so the file states the language that commit speaks — the code catalog the commit also holds is the contract's (§1). |
 | Contract | The header of [toolchain-api.md](toolchain-api.md): `**Contract:** 3.1.0`, and the `contract` field of every request and response. |
 
 - A change that moves a version moves it in the same PR that changes the behavior, and updates the roadmap row in the same PR.
@@ -77,7 +79,7 @@ The reason the versions are independent is this: the specification may describe 
 | Change | Language | Contract |
 | --- | --- | --- |
 | A new syntax form that changes no object | `MINOR` | — |
-| A new diagnostic code | `MINOR` | `MINOR` |
+| A new diagnostic code | — | `MINOR` |
 | A field added to a summary, a diagnostic, or a response | — | `MINOR` |
 | A code retired | `MINOR` | `MINOR` |
 | A field removed or retyped, or a code's meaning changed | `MINOR` | `MAJOR` |
