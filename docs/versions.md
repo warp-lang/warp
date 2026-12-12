@@ -31,7 +31,7 @@ The language is at **0.1.0**: everything in this repository is specified and not
 - **`MINOR` may break.** The design stage does not spend a major version on each change to a language nobody runs; it says so here rather than pretending increments are compatible.
 - **`1.0.0` is the first version that promises compatibility in the ordinary sense** — the first at which a program valid at `1.0.0` is valid at every `1.x.y`, and at which the contract's `1.x` is what a client can pin.
 
-The contract does not get that latitude: it is at `3.2.0` because it is a published interface even though no implementation ships yet, and [decision 0005](decisions/0005-a-span-names-an-item-or-a-file.md) is the first change to pay for it — a shape change with no implementations and no clients still moved the major, rather than being excused as a pre-release edit.
+The contract does not get that latitude: it is at `4.0.0` because it is a published interface even though no implementation ships yet, and [decision 0005](decisions/0005-a-span-names-an-item-or-a-file.md) is the first change to pay for it — a shape change with no implementations and no clients still moved the major, rather than being excused as a pre-release edit.
 
 [Decision 0009](decisions/0009-a-pattern-names-a-case-the-way-a-type-does.md) is the second. §6's `pattern` gained the qualified form, and §7's pattern `variant` node carries a `path` where it carried a `name` ([grammar.md](grammar.md) §7) — a field removed and retyped, so the contract moved from `2.3.0` to `3.0.0` in that decision's own pull request. What moved with the number: the header of [toolchain-api.md](toolchain-api.md), the `contract` field of every example object in it, [corpus.md](corpus.md) §3's example, [roadmap.md](roadmap.md) §2's sentence, and the sixteen `tests/*/expected.json` files. A client that read `variant.name` is the client this major is for.
 
@@ -39,12 +39,14 @@ Nine codes catalogued after that cut ([#193](https://github.com/warp-lang/warp/i
 
 One code catalogued since ([#135](https://github.com/warp-lang/warp/issues/135)) is the fourth: `WARP-E0402 contract-calls-checked-function` took the contract from `3.1.0` to `3.2.0`. It moved the same places the moves above did, and this document's three statements of the current version, which every move rewrites. The language did not move with it either: §1's rule is that a code names a condition a rule already refuses, and [model.md](model.md) §10 already refused the call `E0402` reports.
 
+`4.0.0` is the fifth, and it pays for two changes to when a code fires: `toolchain-api.md` §6 calls that breaking, and §7 prices a code's meaning changed as the major. The first is `WARP-E0209 returned-reference-not-derived`: [PR #213](https://github.com/warp-lang/warp/pull/213) made program data a source of a returned reference's lifetime, so the code no longer fires for a function that returns a reference into it ([model.md](model.md) §4). That narrowing shipped without a move, which is the miss this paragraph repairs. The second is `WARP-E0505 name-in-use`: [decision 0023](decisions/0023-list-and-map-are-reserved-names.md) makes a `type` or an `error` named `List` or `Map` take a name the built-in collection holds in every module, so the code now fires at a source declaration as well as at a `new` or a `rename`. The two together take the contract from `3.2.0` to `4.0.0`, and it moved the same places the moves above did, and this document's three statements of the current version. The language did not move with it: the second change refuses a program that used to be valid, and `VERSION` still describes the whole specification as it stands, implemented nowhere, which is [#225](https://github.com/warp-lang/warp/issues/225)'s reading of [decision 0021](decisions/0021-a-map-key-is-not-a-type-parameter.md)'s narrower key rule; no grammar form is added, removed, or retyped, because the declaration parses and the checker refuses it.
+
 ## 4. Compatibility between the two
 
 Every contract version declares the language version it was cut against, and applies to that version and every later one:
 
 ```
-contract 3.2.0  requires language 0.1.0
+contract 4.0.0  requires language 0.1.0
 ```
 
 - A contract version applies to `requires` and **every language version after it**, until a later contract version says otherwise. A client pins the contract and never has to track the language.
@@ -71,7 +73,7 @@ The reason the versions are independent is this: the specification may describe 
 | Version | Where |
 | --- | --- |
 | Language | `VERSION` at the root of `warp`, one line: `0.1.0`. A compiler's language version is the commit its `SPEC.lock` names, so the file states the language that commit speaks — the code catalog the commit also holds is the contract's (§1). |
-| Contract | The header of [toolchain-api.md](toolchain-api.md): `**Contract:** 3.2.0`, and the `contract` field of every request and response. |
+| Contract | The header of [toolchain-api.md](toolchain-api.md): `**Contract:** 4.0.0`, and the `contract` field of every request and response. |
 
 - A change that moves a version moves it in the same PR that changes the behavior, and updates the roadmap row in the same PR.
 - `VERSION` is read by CI to check that a corpus case's `expected.json` names a contract version that exists ([corpus.md](corpus.md) §3).

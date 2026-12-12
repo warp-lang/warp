@@ -626,6 +626,10 @@
         {
           "document": "identity.md",
           "sections": "§3"
+        },
+        {
+          "document": "types.md",
+          "sections": "§2"
         }
       ]
     },
