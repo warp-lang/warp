@@ -24,7 +24,7 @@ A value is **copyable** or it **moves**, and nothing opts in.
 
 - Passing a copyable value to a parameter or assigning it copies it. It may be used again.
 - Passing or assigning anything else **moves** it. Using the source after the move is `WARP-E0201 use-after-move`, with a fix that inserts `.clone()`.
-- `clone(x)` deep-copies any movable value. It is a builtin function, not a convention, so `warpboot` generates it for every declared type and neither compiler can disagree about what a clone is. Cloning is defined exactly because there is no interior mutability and no pointers (§7): a clone is a copy of everything reachable.
+- `clone(x)` deep-copies any movable value. It is a builtin function, not a convention, so `warpboot` generates it for every declared type and neither compiler can disagree about what a clone is. Cloning is defined exactly because there is no interior mutability and no pointers (§7): a clone is a copy of everything reachable. `clone(x)` takes a movable value, not a reference: it cannot copy a value out of a live borrow, because passing `*v` moves out of the place the borrow protects and passing `v` clones the reference ([decision 0019](decisions/0019-nothing-copies-a-value-out-of-a-borrow.md)).
 - There are **no partial moves**. Moving a field out of a struct is `WARP-E0202 partial-move`; clone the field instead. This is the first cut, and its cost is a clone where Rust would move one field.
 
 ## 3. Borrows
