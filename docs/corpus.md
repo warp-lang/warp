@@ -9,13 +9,17 @@
 ```
 examples/header/
     header.warp
+examples/lexer/
+    warp.toml
+    lexer.warp
+    scan.warp
 tests/0001-effect-not-declared/
     header.warp
     expected.json
 ```
 
-- A case is a directory of `.warp` files. Its package name is the directory's name, so a case needs no manifest; a package that needs to be named differently has `warp.toml` with `name = "…"`, and a name declared there must match its module paths' root.
-- A file's module path is its path within the case directory without the extension, with `::` between segments ([types.md](types.md) §10). `examples/header/header.warp` therefore declares `module header`, and a file at `lexer/scan.warp` declares `module lexer::scan`.
+- A case is a directory of `.warp` files, and it is a package ([files.md](files.md) §3). A case that holds one `.warp` file needs no manifest, because that file is its own package root: its module path is its stem, and its package name is that stem ([files.md](files.md) §3), so `examples/header/header.warp` is the package `header` holding the module `header`. A case that holds more than one `.warp` file carries a `warp.toml` at its root, and the case directory is then the package root: a file's module path is its path from that root ([files.md](files.md) §2), and the package name is `name` from the manifest, or the directory's name when the key is absent ([files.md](files.md) §3). A case needs a package name because a revision carries it ([identity.md](identity.md) §6).
+- A file's module path is its path from the package root without the extension, with `::` between segments ([types.md](types.md) §10, [files.md](files.md) §2). In a case that holds one file the root is that file, so the path is its stem: `examples/header/header.warp` declares `module header`. In a case holding a manifest the root is the case directory, so a file at `lexer/scan.warp` declares `module lexer::scan`.
 - A case may declare `fn main(args: &List<String>) -> Int` in module `main`. A case without one is a library: it checks and its examples run, but it cannot be run as a program.
 
 ## 2. `examples/`
