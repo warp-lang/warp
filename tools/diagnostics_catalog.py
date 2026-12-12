@@ -35,10 +35,14 @@ The entries are sorted by code. The table is not in code order (`E0018` precedes
 `E0017`), and a published set should not inherit the order a row happened to be
 added in: sorting also means moving a row in the table changes nothing here.
 
-Run it after editing §3. It refuses to write a row it cannot express — a missing
-column, a code without a template, a parameters cell naming nothing, a citation
-with no document — and names the line, because a file of guesses is worse than
-no file.
+Run it after editing §3. It refuses to write a table it cannot read — a header
+that is not the six columns, a separator row with a different number of cells, a
+row that is not the width of the header, a row it cannot express (a code without
+a template, a parameters cell naming nothing, a citation with no document) — and
+names the line, because a file of guesses is worse than no file. The separator is
+checked because the check that compares this file with the table cannot see a
+table's shape: a header that gained a column and a separator that did not stayed
+green everywhere else.
 """
 
 import json
@@ -79,16 +83,36 @@ def table(text):
         raise Problem(["%s: holds no `%s` heading" % (DOCUMENT, HEADING)])
 
     header = None
+    separator = False
     rows = []
     for number in range(start + 1, len(lines)):
         line = lines[number].strip()
+        where = "%s:%d" % (DOCUMENT, number + 1)
         if line.startswith("|"):
             cells = [cell.strip() for cell in line.strip("|").split("|")]
             if header is None:
                 header = cells
-            elif not set("".join(cells)) <= set("-: "):
+            elif not separator:
+                if not set("".join(cells)) <= set("-: "):
+                    raise Problem(
+                        ["%s: the row under the header is not the table's separator" % where]
+                    )
+                if len(cells) != len(header):
+                    raise Problem(
+                        [
+                            "%s: the separator row has %d cells and the header has %d; "
+                            "a table whose separator does not match its header is not "
+                            "the table this tool reads" % (where, len(cells), len(header))
+                        ]
+                    )
+                separator = True
+            else:
                 rows.append((number + 1, cells))
             continue
+        if header is not None and not separator:
+            raise Problem(
+                ["%s: the table's header is not followed by a separator row" % where]
+            )
         if rows:
             break
 

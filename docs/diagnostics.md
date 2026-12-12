@@ -40,7 +40,7 @@ Every code in use, with the one condition that produces it, the template whose n
 This table is the only list of codes there is: [`diagnostics.json`](diagnostics.json) is generated from it by [`tools/diagnostics_catalog.py`](../tools/diagnostics_catalog.py), and CI fails when the committed file differs from what the tool produces, so a client — an editor offering a filter, a harness enumerating what to expect — reads the set without parsing this page, and the published set cannot disagree with it.
 
 | Code | Template | Params | Fires when | Fix | Governed by |
-| --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- |
 | `E0001` | `bad-escape` | — | A backslash in a string is followed by a character that is not an escape | none | [grammar](grammar.md) §1 |
 | `E0002` | `unexpected-semicolon` | — | A `;` appears where a statement ends | remove it | [grammar](grammar.md) §1 |
 | `E0003` | `misplaced-comment` | — | A `//` line is neither doc text above an item nor a remark at the end of a line | move it to one of those places | [grammar](grammar.md) §2.1 |
