@@ -39,6 +39,7 @@ The rules are Rust's, with one simplification that makes them checkable per bloc
 - **R4.** A place is borrowed from the place, not from the value: `&s.field` borrows `s.field` and leaves the rest of `s` usable.
 - **R5.** A reference may not outlive the value it refers to, and a function may only return a reference derived from its parameters (§4).
 - **R6.** Passing a `&mut` variable where `&mut T` is expected reborrows it for the length of the call, which is why two consecutive calls taking `&mut x` are accepted.
+- **R7.** An access through a reference — `r.field` (a field name or a tuple index), `r[i]`, `r.len` — borrows the place it denotes, which is in the referent and not in the binding that holds `r`. The borrow is shared when `r` is a `&T`, and shared when `r` is a `&mut T` too unless the access is itself the place being assigned, which borrows exclusively. It is a temporary, so R1 ends it at the end of its statement, and what the access yields is [types.md](types.md) §3's rule.
 
 **What R1 costs:** a program that updates a value through a borrow and then reads it in the same block must end the borrow first, by scoping it. The language accepts a superset later — non-lexical lifetimes — without changing any program that compiles today, which is the only direction a restriction may move.
 

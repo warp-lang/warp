@@ -20,13 +20,14 @@ A type is an interface: it is what an agent reads before editing an item and wha
 | `String` | UTF-8 text, owned | moves |
 | `Bytes` | byte sequence, owned | moves |
 
-- `.len` is a built-in field on `String`, `Bytes`, `List<T>`, and `Map<K, V>`: it is the number of bytes for `String` and `Bytes` and the number of elements otherwise. It is a field, not a call, because there is no method syntax (§12).
+- `.len` is a built-in field on `String`, `Bytes`, `List<T>`, and `Map<K, V>`, and it is a `U32` on every type that has it: the number of bytes for `String` and `Bytes` and the number of elements otherwise. It is a field, not a call, because there is no method syntax (§12), and it is a `U32` on a reference to one of those types as well (§3).
 - There is no `Char`. Text is `String`, and a character is a convention over its bytes.
 - Integer arithmetic is defined only between values of the same type (§7). There is no implicit widening, narrowing, or sign change.
 
 ## 3. Compound types
 
 - **References**: `&T` and `&mut T`, with the rules in [model.md](model.md) §3.
+- **An access through a reference reads the referent.** `r.field` (a field name or a tuple index), `r[i]`, and `r.len` on a `&T` or a `&mut T` are one access through `r`: each is legal exactly when the same access on the referent is, and each yields what it yields there. `r.field` has the field's type or the tuple member's; `r[i]` is a `&E` for a `List<E>` or a `Map<K, E>` and a `U32` for a `String` or `Bytes`, exactly as §6 gives them on a bare value; and `r.len` is a `U32` (§2). Which place the access borrows, and how long that borrow lives, is [model.md](model.md) §3's R7.
 - **Tuples**: `(A, B)`, `(A,)` for one element, `()`. Tuples are copyable when every member is.
 - **Function types**: `fn(A, B) -> R`, describing both functions and closures. A fallible function's type includes its union: `fn(&Bytes) -> Header | BadMagic`.
 - **Calls**: a function type's components are its parameters in order, and a call supplies one argument per parameter, each at that parameter's type. An argument count that is not the type's is `WARP-E0103 argument-count-mismatch`, and an argument of another type is `WARP-E0101 type-mismatch`.
