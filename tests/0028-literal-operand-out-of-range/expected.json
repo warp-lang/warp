@@ -1,0 +1,21 @@
+{
+  "contract": "4.0.0",
+  "diagnostics": [
+    {
+      "code": "WARP-E0203",
+      "docs": "https://github.com/warp-lang/warp/blob/main/docs/diagnostics/WARP-E0203.md",
+      "item": "w1:qw6b4v3tgh7juqjsy6w4577x5u",
+      "message": {
+        "params": {},
+        "template": "literal-out-of-range"
+      },
+      "related": [],
+      "severity": "error",
+      "span": {
+        "from": 28,
+        "item": "w1:qw6b4v3tgh7juqjsy6w4577x5u",
+        "to": 38
+      }
+    }
+  ]
+}

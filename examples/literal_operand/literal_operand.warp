@@ -1,0 +1,9 @@
+module literal_operand
+
+fn add(n: U32) -> U32 {
+    1 + n
+}
+
+fn twice(n: Int) -> Int {
+    n * 2 + 1
+}
