@@ -24,7 +24,7 @@ import sys
 EXAMPLES = "examples"
 TESTS = "tests"
 EXAMPLES_FLOOR = 10
-TESTS_FLOOR = 16
+TESTS_FLOOR = 23
 
 
 def tracked_files():

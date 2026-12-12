@@ -1,0 +1,25 @@
+{
+  "contract": "4.0.0",
+  "diagnostics": [
+    {
+      "code": "WARP-E0101",
+      "docs": "https://github.com/warp-lang/warp/blob/main/docs/diagnostics/WARP-E0101.md",
+      "item": "w1:vragb4bsox3lhmx2mfeiuc7s7p",
+      "message": {
+        "params": {},
+        "template": "type-mismatch"
+      },
+      "related": [],
+      "severity": "error",
+      "span": {
+        "from": 31,
+        "item": "w1:vragb4bsox3lhmx2mfeiuc7s7p",
+        "to": 32
+      },
+      "types": {
+        "expected": "Bool",
+        "found": "Int"
+      }
+    }
+  ]
+}

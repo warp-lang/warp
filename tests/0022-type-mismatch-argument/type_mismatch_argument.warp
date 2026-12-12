@@ -1,0 +1,9 @@
+module type_mismatch_argument
+
+fn take(n: Int) -> Int {
+    n
+}
+
+fn bad(u: U32) -> Int {
+    take(u)
+}

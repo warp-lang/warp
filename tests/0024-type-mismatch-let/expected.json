@@ -1,0 +1,68 @@
+{
+  "contract": "4.0.0",
+  "diagnostics": [
+    {
+      "code": "WARP-E0101",
+      "docs": "https://github.com/warp-lang/warp/blob/main/docs/diagnostics/WARP-E0101.md",
+      "fix": [
+        {
+          "edits": [
+            {
+              "item": "w1:mqyontjkggzc6udjmodwmn7eqw",
+              "replace": "body",
+              "with": {
+                "remark": null,
+                "statements": [
+                  {
+                    "kind": "let",
+                    "mutable": false,
+                    "name": "n",
+                    "remark": null,
+                    "ty": {
+                      "kind": "prim",
+                      "name": "U32"
+                    },
+                    "value": {
+                      "kind": "cast",
+                      "ty": {
+                        "kind": "prim",
+                        "name": "U32"
+                      },
+                      "value": {
+                        "kind": "path",
+                        "path": [
+                          "x"
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "value": {
+                  "kind": "unit"
+                },
+                "value_remark": null
+              }
+            }
+          ],
+          "title": "Cast the value to `U32`"
+        }
+      ],
+      "item": "w1:mqyontjkggzc6udjmodwmn7eqw",
+      "message": {
+        "params": {},
+        "template": "type-mismatch"
+      },
+      "related": [],
+      "severity": "error",
+      "span": {
+        "from": 40,
+        "item": "w1:mqyontjkggzc6udjmodwmn7eqw",
+        "to": 41
+      },
+      "types": {
+        "expected": "U32",
+        "found": "Int"
+      }
+    }
+  ]
+}

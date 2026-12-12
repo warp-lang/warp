@@ -1,0 +1,9 @@
+module argument_count_mismatch
+
+fn one(n: Int) -> Int {
+    n
+}
+
+fn bad() -> Int {
+    one(1, 2)
+}
