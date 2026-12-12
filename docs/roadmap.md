@@ -43,7 +43,7 @@ A milestone is a unit of "done": it states what it delivers, the exit criteria a
 | Milestone | Repository | Delivers | Depends on |
 | --- | --- | --- | --- |
 | 5 | `warpboot` | Identity, `patch`, revisions, and the structural merge check | 4 |
-| 6 | `warpboot` | Checking: names, types, effects, contracts, examples, and the speed gate | 5 |
+| 6 | `warpboot` | Checking: names, types, effects, contracts, and examples | 5 |
 
 ### 3.3 The milestones, defined
 
@@ -163,11 +163,11 @@ It also made a gap visible in §7 rather than in the code: an item's `remarks` l
 
 **Does not do:** checking, evaluation, or the change summary of the contract's §7 (which needs the checker's diagnostics to describe what changed).
 
-#### Milestone 6 — checking, and the speed gate
+#### Milestone 6 — checking
 
 **Status:** `planned`. **Repository:** `warpboot`.
 
-**Goal:** the language starts refusing programs for the reasons the design promises — an undeclared effect, a moved value, a `Map` key that cannot be hashed, an example that no longer matches its item — and, at the same time, the interpreter is priced before anything is built on top of it.
+**Goal:** the language starts refusing programs for the reasons the design promises — an undeclared effect, a moved value, a `Map` key that cannot be hashed, an example that no longer matches its item.
 
 **Delivers**
 
@@ -176,22 +176,24 @@ It also made a gap visible in §7 rather than in the code: an item's `remarks` l
 - **Effects**: declared, never inferred, over-declared freely ([model.md](model.md) §9).
 - **Contracts and examples**: `requires` and `ensures` type-checked against their parameters and `result`, examples collected into their item.
 - **Every `1xxx`, `2xxx`, `3xxx`, and `4xxx` code** in [diagnostics.md](diagnostics.md) §3, each with the fix the catalog promises.
-- **The speed gate**: a representative Warp program interpreted at a stated rate before the evaluator is built on.
 
 **Exit criteria**
 
 - Every catalogued code in those four classes has a case whose expected objects match exactly.
 - **Fixes are honest**: a property over `tests/` applies each offered fix and asserts the diagnostic stops firing, which is the promise contract §6 makes.
 - **The cache is sound**: changing a type's fields rechecks its users, and changing a body rechecks nobody ([identity.md](identity.md) §7).
-- **The gate**: the measurement is recorded here, and either it clears the threshold or it produces the number that reopens [decision 0001](decisions/0001-bootstrap-compiler-in-rust.md) about whether the bootstrap needs a backend sooner than design §6 intends.
 
 **Depends on:** milestone 5 — diagnostics name items, and items have identities only after it.
 
 **Does not do:** evaluation (the next milestone), which is where contracts are actually enforced at run time rather than typed.
 
+**The speed gate moved to the evaluation milestone** (§3.4): this milestone does not do evaluation, so it has no interpreter to measure a rate, and a threshold chosen before an evaluator exists is a guess.
+
 ### 3.4 After the two
 
-Evaluation and `std`; `warpc`'s first module in Warp; corpus parity; `warpc` building itself. Listed here rather than defined, because each depends on what the two before it discover — in particular on the evaluator speed gate, which decides whether the bootstrap needs a backend before `warpc` is large rather than after.
+Evaluation and `std`; `warpc`'s first module in Warp; corpus parity; `warpc` building itself. Listed here rather than defined, because each depends on what the two before it discover — in particular on how fast the evaluator is, which decides whether the bootstrap needs a backend before `warpc` is large rather than after.
+
+**The speed gate** is the evaluation milestone's, moved from milestone 6, which does not do evaluation: a representative Warp program interpreted at a stated rate, with the program, the rate and the machine named in a decision record before the measurement is taken, because a rate without a machine is not a number another run can reproduce. **Its exit criterion** is that the measurement is recorded here, and either it clears that threshold or it produces the number that reopens [decision 0001](decisions/0001-bootstrap-compiler-in-rust.md) about whether the bootstrap needs a backend sooner than design §6 intends.
 
 ## 4. Planned, with no version yet
 
