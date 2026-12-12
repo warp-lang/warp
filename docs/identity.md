@@ -99,9 +99,34 @@ module block = <module path> \n
 
 - An item's **interface** is its signature: parameter and return types, its effect set, its contract clauses, its type parameters, and its visibility.
 - An interface digest is the SHA-256 of the canonical bytes of that signature **after substituting, for every declared type named in it, that type's representation digest** — the digest of its fields and variants, recursively. The substitution is what makes the cache sound: adding a field to `Header` changes what a caller of `parse_header` must know even though `parse_header`'s own text is untouched.
-- A type's **representation digest** covers its fields and variants but not its name, so renaming a type does not invalidate its users' checks while changing a field does. It is a second digest with a second job: the name is excluded here on purpose, so a rename costs the type its own check entry and no user's, while the item digest of §5 covers the name and the revision moves ([decision 0011](decisions/0011-the-digest-covers-the-whole-node.md)).
+- A type's **representation digest** covers what a user of the type can come to know: the declaration and every declaration it reaches, as §7 of [grammar](grammar.md) writes each of them, with the declaration's own `name` left out and every reference written as a path. It is a second digest with a second job — the item digest of §5 covers the name and the revision moves ([decision 0011](decisions/0011-the-digest-covers-the-whole-node.md)) — and its preimage, and the reason a declaration that contains itself terminates, are settled below ([decision 0026](decisions/0026-a-representation-digest-covers-the-declarations-it-reaches.md)).
 - Bodies are not in an interface, and neither are doc text, remarks, examples, or instructions: changing a body never invalidates a caller, and changing an example invalidates only the item that owns it.
 - A check is keyed by `(item digest, sorted interface digests of every item and type the item names directly, checker version)`. Two clients at the same revision get the same key, which is what makes a shared cache answer the same question twice.
+
+### The representation digest's preimage
+
+A representation digest is `sha256:` followed by the lowercase hex SHA-256 of the UTF-8 bytes of the canonical JSON object
+
+```
+{"kind":"representation","types":[ …one entry per reachable declaration… ]}
+```
+
+written by [grammar.md](grammar.md) §7's serialization rules, which are the bytes every digest in this section hashes:
+
+- **`types` holds the declaration and every declared type reachable from it** — through a field's type, a variant's fields, a type argument, a reference's referent, a union's arm, a tuple's member, or a function type's parameter or return type — each exactly once, sorted by `path` in byte order, segment by segment, a path that is a prefix of another before it.
+- **An entry is §7's node for that declaration**, restricted to the two parts [decision 0007](decisions/0007-a-patch-carries-canonical-subtrees.md) calls its `signature` and its `body`: for a `type`, `public`, `type_params`, `fields`, `variants`; for an `error`, `public`, `fields`. `kind` comes first, as §7 writes it, and `name` is replaced in place by `path`, the declaration's module path as an array of segments. No `examples`, `doc`, `remark`, or `close_remark` key appears anywhere in an entry, so editing a comment or an example rechecks nobody.
+- **Every `named` type inside an entry is written as §7 writes it, with its `path` resolved**: `Span` written inside module `header` and `header::Span` written anywhere are one node. A name that resolves to a type parameter, to the built-in `List` or `Map` ([types.md](types.md) §2), or to no item is left as the tree has it — none of the three is a declaration, so none is reached and none is an entry.
+- **A declaration `std` holds is in the set like any other**, read from the commit [types.md](types.md) §10 pins, so a digest is a function of the package and the pin and never of the `ids/` records.
+
+**Recursion costs nothing, because `types` is a set and not an unfolding.** `type Node { next: List<Node> }` reaches `Node`, writes it once, and stops; a package's finitely many declarations are the base case "recursively" was missing. There is no depth limit and no cycle marker, and an entry is a function of one declaration alone, so the set's own order is the only ordering rule.
+
+For `type Header { magic: U32 }` in module `header` the preimage is one entry, and the digest is `sha256:b5c28b4283a38c372293783ecc5a505c81c8a6cf4029e65789c10f8870673c98`:
+
+```json
+{"kind":"representation","types":[{"kind":"type","path":["header","Header"],"public":false,"type_params":[],"fields":[{"name":"magic","ty":{"kind":"prim","name":"U32"}}],"variants":[]}]}
+```
+
+**A rename is visible to every item that writes the type's name.** An entry carries the declaration's path and so does every reference in the set, so renaming a type moves its own digest, the digest of every declaration above it, and the interface digest of every signature that names any of them. What the exclusion of `name` buys is narrower than it looks and is worth stating: a path is how a type is written ([types.md](types.md) §10), a rename leaves every item that wrote the old path naming nothing until `check` reports `WARP-E0102 unresolved-name` for it, and a cached answer for such an item must not survive. A rename therefore costs every item whose text names the type, which is exactly the set of items the rename breaks.
 
 ## 8. What this makes possible
 
