@@ -38,6 +38,20 @@ warpc/
 
 - A **package** is the directory holding `warp.toml`. Its `warp.toml` is the module root, and every `.warp` file under it is part of the package: there is no include list, no exclude list, and no hidden source file.
 - **`ids/` holds the records, and it is part of the package.** One file per item, `ids/<id>.id`, canonical JSON on one line ([identity.md](identity.md) §3), written when the item is registered and committed beside the tree it describes: a clone reproduces every ID from the checkout, a rename appears in a diff as one rewritten line, and CI can check that a merge kept an item's identity. An item that no record names is unregistered and gets a derived birth ID; a live record that names no item of its own is `WARP-E0508 record-disagrees-with-tree` ([identity.md](identity.md) §4). It is the only directory in a package that holds no modules.
+
+  A record is one canonical JSON line of seven keys, in this order, each a fact about the item it names:
+
+  | Key | Holds | Kind of fact |
+  | --- | --- | --- |
+  | `kind` | `function`, `type`, `error`, `constant`, `instruction`, or `skill` | birth |
+  | `birth_module` | the module path the item was born in | birth |
+  | `birth_name` | the name the item was born with | birth |
+  | `ordinal` | the smallest ordinal free for that kind, birth module, and birth name when the item was registered | birth |
+  | `module` | the module path the item is in now | location |
+  | `name` | the name the item has now | location |
+  | `retired` | `true` once a patch deleted the item, `false` while it lives | state |
+
+  The four birth facts are the values the item's ID is derived from, and nothing rewrites one ([identity.md](identity.md) §2, §3); `module` and `name` are where the item is now, and they are the only two a move or a rename rewrites. Every key is present and no other key is, so a record is one line a diff can show and a merge can keep, and a checkout never converts its line ending (§1).
 - `warp.toml` holds TOML and exactly two keys in v1:
 
   ```toml
