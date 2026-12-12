@@ -37,12 +37,12 @@ A milestone is a unit of "done": it states what it delivers, the exit criteria a
 | 2 | `warp`, `warpboot` | The corpus of accepted and rejected programs, `warpboot corpus`, and a CI job that runs it at the pinned commit |
 | 3 | `warpboot` | The parser: every production of §2–§6, the tree's node shapes, seven more codes, and the truncated-token-stream property |
 | 4 | `warpboot` | The printer, totality, idempotence, `parse(print(t)) == t` over the corpus, and the `parse` operation |
+| 5 | `warpboot` | Identity from committed records, the canonical tree and its decoder, `patch` with `expect` and resends, revisions, and the structural merge check with its CI job |
 
-### 3.2 The next two
+### 3.2 The next one
 
 | Milestone | Repository | Delivers | Depends on |
 | --- | --- | --- | --- |
-| 5 | `warpboot` | Identity, `patch`, revisions, and the structural merge check | 4 |
 | 6 | `warpboot` | Checking: names, types, effects, contracts, examples, and the speed gate | 5 |
 
 ### 3.3 The milestones, defined
@@ -139,7 +139,7 @@ It also made a gap visible in §7 rather than in the code: an item's `remarks` l
 
 #### Milestone 5 — identity, patches, and the merge check
 
-**Status:** `planned`. **Repository:** `warpboot`.
+**Status:** `done`. **Repository:** `warpboot`.
 
 **Goal:** the two guarantees that do not exist in any other language, and the CI check that stops the merge button from undoing one of them. This is the milestone the design's claim rests on: a change is a patch against the tree, an item has an identity that survives a rename, and two agents editing different items never conflict.
 
@@ -162,6 +162,20 @@ It also made a gap visible in §7 rather than in the code: an item's `remarks` l
 **Depends on:** milestone 4 — the comparison is between printed forms.
 
 **Does not do:** checking, evaluation, or the change summary of the contract's §7 (which needs the checker's diagnostics to describe what changed).
+
+**How it landed.** In four pieces, each its own pull request, and the milestone changed the specification five times on the way.
+
+The canonical tree is [warpboot#29](https://github.com/warp-lang/warpboot/pull/29)'s writer and [warpboot#39](https://github.com/warp-lang/warpboot/pull/39)'s decoder, with [warpboot#35](https://github.com/warp-lang/warpboot/pull/35) folding a bare identifier into a path of one segment once [decision 0008](decisions/0008-a-node-names-its-kind.md) said a node has one encoding. Writing the decoder is what found that the writer and §7 disagreed in three places — `struct` against `fields`, `examples` missing from four rows, `expr` against `expr_stmt` — which is the shape of finding this milestone is worth having: the disagreement was invisible until something had to read the bytes back.
+
+Records became the identity rather than a cache beside it: [decision 0012](decisions/0012-a-record-is-the-identity.md) makes `ids/*.id` committed with the tree, and [warpboot#67](https://github.com/warp-lang/warpboot/pull/67) reads identity from them and refuses a record that disagrees with the text as `WARP-E0508`. That reversed an earlier call that records were machine-local, and it reversed an exit criterion with it: "the merge keeps one ID" cannot hold in a CI checkout without records, which is what [#151](https://github.com/warp-lang/warp/issues/151) said before the decision answered it.
+
+The patch operation is [warpboot#47](https://github.com/warp-lang/warpboot/pull/47) with [warpboot#49](https://github.com/warp-lang/warpboot/pull/49) for resends: replace, append, rename, and delete, all-or-nothing, with `expect` and the `5xxx` codes of [decision 0007](decisions/0007-a-patch-carries-canonical-subtrees.md). Rename and delete are edits of their own ([decision 0010](decisions/0010-a-rename-and-a-deletion-are-edits-of-their-own.md)), and a delete is checked against the state the patch produces, so deleting a caller and its callee together is one change.
+
+The merge check is [warpboot#58](https://github.com/warp-lang/warpboot/pull/58) and the job that runs it on every pull request is [warpboot#59](https://github.com/warp-lang/warpboot/pull/59): derive both sides structurally, apply them to the merge base, print, and compare with the text the merge produced.
+
+Each exit criterion is a test rather than a claim. `tests/records.rs` clones a package and reads every ID back from the copy, and composes a rename with an edit; `tests/criteria.rs` does the same rename and edit through a real `git merge` rather than a constructed request; `tests/merge_check_git.rs` is where `git merge` accepts two edits to one item and the check refuses it; `tests/resend.rs` resends a patch and gets one revision, not two. [Decision 0011](decisions/0011-the-digest-covers-the-whole-node.md) broke one of these honestly on the way: once an item's digest covers its whole node, a rename moves the revision, so the criterion that said otherwise ([warp#129](https://github.com/warp-lang/warp/issues/129)) had to be rewritten rather than quietly satisfied.
+
+**What is still open.** The operation has no transport: `patch` is a library and a set of tests, and neither `serve` nor the CLI exposes it, because the response object §4 describes in prose has never been given a shape ([warp#133](https://github.com/warp-lang/warp/issues/133)). `new` edits are refused rather than guessed, because §4's `in` names a module by an ID no document gives modules ([warp#140](https://github.com/warp-lang/warp/issues/140)). Both are contract work, and neither weakens the guarantees above, which are about the tree rather than about a wire.
 
 #### Milestone 6 — checking, and the speed gate
 
