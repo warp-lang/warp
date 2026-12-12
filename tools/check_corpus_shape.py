@@ -5,7 +5,10 @@ A case is a directory (corpus.md §1). Every directory under tests/ holds an
 expected.json that parses as the object corpus.md §3 defines - a contract
 string and a diagnostics list - together with at least one .warp file. Every
 directory under examples/ holds .warp files, and everything under examples/ is
-a .warp file.
+a .warp file or the warp.toml of a case that holds more than one. A case
+holding two or more .warp files holds a warp.toml at its root, because a file
+with no manifest above it is its own package root (files.md §3)
+and the case would otherwise be read as several packages.
 
 The floors below are today's counts. They only go up, and the pull request that
 adds a case raises them, so a case cannot disappear without a reviewer seeing
@@ -23,6 +26,7 @@ import sys
 
 EXAMPLES = "examples"
 TESTS = "tests"
+MANIFEST = "warp.toml"
 EXAMPLES_FLOOR = 10
 TESTS_FLOOR = 16
 
@@ -48,6 +52,19 @@ def cases(tracked, root):
     return found
 
 
+def manifest_problem(root, name, inner):
+    """A case holding two or more .warp files carries a warp.toml at its root."""
+    files = [item for item in inner if item.endswith(".warp")]
+    if len(files) > 1 and MANIFEST not in inner:
+        return "%s/%s: holds %d .warp files and no %s, so each is its own package root" % (
+            root,
+            name,
+            len(files),
+            MANIFEST,
+        )
+    return None
+
+
 def main():
     tracked = tracked_files()
     problems = []
@@ -56,6 +73,8 @@ def main():
         if path.startswith(EXAMPLES + "/"):
             if path.count("/") == 1:
                 problems.append("examples: %s is a file, not a case directory" % path)
+            elif path.count("/") == 2 and path.endswith("/" + MANIFEST):
+                pass  # A case may need one; the rule below checks for it.
             elif not path.endswith(".warp"):
                 problems.append("examples: %s is not a .warp file" % path)
         if path.startswith(TESTS + "/"):
@@ -64,14 +83,21 @@ def main():
 
     example_cases = cases(tracked, EXAMPLES)
     for name in sorted(example_cases):
-        if not any(inner.endswith(".warp") for inner in example_cases[name]):
+        inner = example_cases[name]
+        if not any(item.endswith(".warp") for item in inner):
             problems.append("examples/%s: holds no .warp file" % name)
+        problem = manifest_problem(EXAMPLES, name, inner)
+        if problem:
+            problems.append(problem)
 
     test_cases = cases(tracked, TESTS)
     for name in sorted(test_cases):
         inner = test_cases[name]
         if not any(item.endswith(".warp") for item in inner):
             problems.append("tests/%s: holds no .warp file" % name)
+        problem = manifest_problem(TESTS, name, inner)
+        if problem:
+            problems.append(problem)
         if "expected.json" not in inner:
             problems.append("tests/%s: has no expected.json" % name)
             continue
