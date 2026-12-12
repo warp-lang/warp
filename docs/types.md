@@ -106,7 +106,13 @@ A type has one string form. Diagnostics carry it in `types.expected` and `types.
 | a generic instantiation | `List<Token>`, `Map<String, U32>` |
 
 - Lifetimes and effects are not part of the rendering: they are erased at run time and declared in the signature respectively. A type printed from a diagnostic therefore never contains `'a` or `!io`.
-- The rendering inserts no spaces except after a `,` in a generic argument list, which is the same convention the printer uses (R13, printer rules in the grammar).
+- **The spaces are the spelling's own**, and each operator's spelling carries them: none after `&`, one after `&mut `, one on each side of `->` and of `|`, and one after every `,`, in a tuple and in a generic argument list alike. That is the convention [grammar.md](grammar.md) §8's printer rules fix, and the table above is this rule drawn out; where this prose and the table could be read apart, the table is the rule.
+- **Parentheses are part of the rendering.** They appear in exactly these places: around a tuple, `(U32, Span)`, `(U32,)`, `()`; around a function type's parameter list, `fn(&Bytes) -> Header` and `fn() -> ()`; and around a `fn` type or a union in each of these four positions:
+  - a tuple member: `((fn(Int) -> Bool), U32)`, `((Header | BadMagic), U32)`;
+  - a generic argument: `List<(Header | BadMagic)>`, `List<(fn(Int) -> Bool)>`;
+  - a reference's referent: `&(Header | BadMagic)`, `&(fn(Int) -> Bool)`;
+  - a union's arm: `(fn(Int) -> Bool) | BadMagic`.
+- **A `fn` type's return type takes no parentheses of its own.** The return runs to the end of the type, so `fn(A) -> T | E` is a function returning a union, and `(fn(A) -> B) | C` is a union of a function and a case ([grammar.md](grammar.md) §3). Nothing outside the places above is parenthesized — a parameter is already bounded by the parameter list's own parentheses — so the rendering of a union parameter is `fn(A | B) -> C` and never `fn((A | B)) -> C`. An implementation that follows this section produces the same bytes as any other.
 
 ## 10. Modules and visibility
 
