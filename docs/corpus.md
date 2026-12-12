@@ -33,7 +33,7 @@ A test is a program the language rejects, together with the exact diagnostics it
 
 ```json
 {
-  "contract": "3.1.0",
+  "contract": "3.2.0",
   "diagnostics": [
     {
       "code": "WARP-E0132",
