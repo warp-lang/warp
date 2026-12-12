@@ -1,0 +1,4 @@
+# `tools/` holds the Python programs CI and contributors run from the checkout,
+# and importing one writes a bytecode cache beside it.
+__pycache__/
+*.pyc
