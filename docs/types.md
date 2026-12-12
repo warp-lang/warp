@@ -20,6 +20,7 @@ A type is an interface: it is what an agent reads before editing an item and wha
 | `Bytes` | byte sequence, owned | moves |
 
 - The unit type is written `()`: the empty tuple of §3, and the type of a block with no trailing expression ([grammar.md](grammar.md) §4). It is not a primitive name. `Unit` is not a name the language declares: unless a package declares a type called `Unit`, `-> Unit` is a type path that resolves to no item, which is `WARP-E0102 unresolved-name` (§10), not the unit type.
+- **`List` and `Map` are reserved names.** They name the built-in collections (§6) in every module, and no `type` or `error` may take either. A declaration whose name is one of them is `WARP-E0505 name-in-use` at its name — the collection holds that name, of a type's kind, in every module, so the declaration's kind and name are already taken — and there is no fix: the declaration is what must go. In a type, the two names mean the built-in collection and nothing else, so a path that writes one where no collection is named is `WARP-E0102 unresolved-name` (§10): `header::List<T>` names no item, because no module may hold a type by that name. `Unit` is the opposite case, above: a package may declare it, and a path to it resolves to that declaration.
 - `.len` is a built-in field on `String`, `Bytes`, `List<T>`, and `Map<K, V>`, and it is a `U32` on every type that has it: the number of bytes for `String` and `Bytes` and the number of elements otherwise. It is a field, not a call, because there is no method syntax (§12), and it is a `U32` on a reference to one of those types as well (§3).
 - There is no `Char`. Text is `String`, and a character is a convention over its bytes.
 - Integer arithmetic is defined only between values of the same type (§7). There is no implicit widening, narrowing, or sign change.
@@ -67,7 +68,7 @@ type Token {
 
 ## 6. Built-in collections
 
-`List<T>` and `Map<K, V>` are the only collections, and they are part of the language rather than the library, because their operations are what a checker reasons about and because there is no trait system to express a collection abstraction with.
+`List<T>` and `Map<K, V>` are the only collections, and they are part of the language rather than the library, because their operations are what a checker reasons about and because there is no trait system to express a collection abstraction with. Their names are reserved: a package may not declare a `List` or a `Map` (§2).
 
 - A `List<T>` is an owned, ordered sequence. `l[i]` reads an element as `&T`; `l[i] = v` writes through an exclusive borrow. An index past the end aborts ([model.md](model.md) §8).
 - A `Map<K, V>` is an owned hash map. `m[k]` reads as `&V` and aborts on a missing key. `insert`, `remove`, `has`, and iteration are the language's operations, because they are the ones that touch the map's representation; a convenience that returns something other than `&V` is library code written on top of them ([stdlib.md](stdlib.md)).
