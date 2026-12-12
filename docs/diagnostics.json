@@ -537,6 +537,21 @@
       ]
     },
     {
+      "code": "WARP-E0402",
+      "severity": "error",
+      "template": "contract-calls-checked-function",
+      "params": [
+        "callee"
+      ],
+      "fix": false,
+      "governed_by": [
+        {
+          "document": "model.md",
+          "sections": "§10"
+        }
+      ]
+    },
+    {
       "code": "WARP-E0412",
       "severity": "error",
       "template": "unresolved-instruction-reference",
