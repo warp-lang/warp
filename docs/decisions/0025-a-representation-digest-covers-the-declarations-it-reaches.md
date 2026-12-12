@@ -1,4 +1,4 @@
-# 0024. A representation digest covers the declarations its type reaches
+# 0025. A representation digest covers the declarations its type reaches
 
 **Status:** proposed for review. Closes [#247](https://github.com/warp-lang/warp/issues/247). What it decides is the preimage of a type's **representation digest**: which keys of a `type` or an `error` node are hashed, in what serialization, and what makes a declaration that contains itself through `List`, `Map`, or a reference terminate ([types.md](../types.md) §4). [identity.md](../identity.md) §7 named the parts — "its fields and variants but not its name" — and [grammar.md](../grammar.md) §7 defines canonical bytes for the tree's nodes and for nothing else, so two faithful readings of one sentence hashed two different strings: for `type Header { magic: U32 }` the issue records `sha256:141d1244…` and `sha256:6f6a4218…`. It hashes one string now, and the digest is `sha256:b5c28b42…`.
 
