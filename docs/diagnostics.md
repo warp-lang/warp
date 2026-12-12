@@ -25,7 +25,7 @@ WARP-E0132
 | --- | --- | --- |
 | `0xxx` | The file, the lexer, and the syntax tree | [files.md](files.md), [grammar.md](grammar.md) |
 | `1xxx` | Names, types, and effects | [types.md](types.md), [model.md](model.md) §9 |
-| `2xxx` | Values: ownership, literals, arithmetic, indexing, ranges | [model.md](model.md) §2–§3, [types.md](types.md) §7 |
+| `2xxx` | Values: ownership, literals, arithmetic, indexing, ranges | [model.md](model.md) §2–§4, §6, [types.md](types.md) §7 |
 | `3xxx` | Declarations, modules, visibility, generics | [types.md](types.md) §4–§6, §10 |
 | `4xxx` | Contracts, examples, instructions, skills | [contract §2.1](toolchain-api.md), [model.md](model.md) §10 |
 | `5xxx` | A request the toolchain refused, or a package it would not read | [toolchain-api.md](toolchain-api.md) §4, [identity.md](identity.md) §4, [decision 0007](decisions/0007-a-patch-carries-canonical-subtrees.md) |
@@ -70,6 +70,10 @@ This table is the only list of codes there is. A client that needs the set witho
 | `E0203` | `literal-out-of-range` | A literal does not fit the type its context gives it | none | [types](types.md) §7 |
 | `E0204` | `ambiguous-generic` | A call's generic arguments are inferable from neither its arguments nor its expected type | write `::<…>` | [types](types.md) §8 |
 | `E0205` | `slice-range` | A `slice_*` call's offsets are known to be out of range at check time | correct the offsets | [stdlib](stdlib.md) §2 |
+| `E0206` | `use-while-borrowed` | A place is used while a live borrow of it does not permit that use — assigned, moved, or mutably borrowed under a shared borrow, or borrowed, read, assigned, or moved under an exclusive one; carries `place` and `borrow`, the live borrow's kind, `shared` or `exclusive` | none: which of the two accesses must end first, or move, is not derivable from either alone | [model](model.md) §3 R1–R3, R7 |
+| `E0207` | `assignment-to-immutable` | An assignment's target is a place neither rooted in a `mut` binding nor reached through an exclusive borrow; carries `place` | none: a parameter binding has no `mut` to add, so a fix that writes one would not stop the code firing where the place is a parameter | [model](model.md) §6 |
+| `E0208` | `reference-outlives-referent` | A reference is used after its referent has been dropped: a `let`-bound borrow that outlives the scope owning the place it borrows; carries `place`, the referent | none: shortening the reference's scope and lengthening the referent's are opposite edits, and nothing in the program says which was meant | [model](model.md) §3 R1, R5; §4 |
+| `E0209` | `returned-reference-not-derived` | A function returns a reference its parameters do not give a lifetime to — the return type elides to none under §4's rules, or the reference the body returns does not point into a parameter | none: which parameter the return was meant to derive from is not derivable, and returning an owned value changes the function's type | [model](model.md) §3 R5; §4 |
 | `E0301` | `recursive-type` | A declared type contains itself without `List`, `Map`, or a reference between | none | [types](types.md) §4 |
 | `E0302` | `unhashable-key` | A `Map` key type is not structurally hashable | none | [types](types.md) §6 |
 | `E0303` | `module-path-mismatch` | A file's `module` item does not equal its derived path | rewrite the declaration, or move the file where one is determined | [types](types.md) §10, [files](files.md) §2 |
@@ -90,7 +94,7 @@ This table is the only list of codes there is. A client that needs the set witho
 
 A code is a promise in four parts, and a row that cannot fill all four is not ready:
 
-1. **One condition.** A code fires in exactly one situation. Two conditions that read alike are two codes — and, since the same mistake must always produce the same message, one condition is one code across every codepath. A condition that can stand in more than one place is still one code: a name that resolves to nothing is `WARP-E0102` whether it stands in a type, a call, or a pattern, because the span says where it stood and two codes would give one mistake two messages. Two conditions that are both about names stay two codes: `E0102` is a name that resolves to nothing and `E0304` a name that resolves to an item the referring module may not see, and neither substitutes for the other.
+1. **One condition.** A code fires in exactly one situation. Two conditions that read alike are two codes — and, since the same mistake must always produce the same message, one condition is one code across every codepath. A condition that can stand in more than one place is still one code: a name that resolves to nothing is `WARP-E0102` whether it stands in a type, a call, or a pattern, because the span says where it stood and two codes would give one mistake two messages. Two conditions that are both about names stay two codes: `E0102` is a name that resolves to nothing and `E0304` a name that resolves to an item the referring module may not see, and neither substitutes for the other. The borrow rules are the same case in the other direction: R2's write under a shared borrow and R3's read under an exclusive one are one situation — a place used while it is still lent — so they are one code, `WARP-E0206`, and its `borrow` parameter says which kind of borrow the use broke.
 2. **A template name** that is unique to it and appears verbatim in `message.template`. Templates are kebab-case and named after the condition, not after the fix.
 3. **Parameters** that the template needs, named as the contract names them (`effect`, `callee`, `path`, `offset`), never a rendered sentence.
 4. **A fix, or a statement of why none can be guaranteed.** Contract §6 requires that applying a fix makes the diagnostic stop firing. A fix that cannot promise that is not offered, and the row says so rather than leaving the column blank. The eight `0xxx` codes all answer "none" for one reason: a fix addresses an item's text, and a file that failed before it became items has none ([decision 0005](decisions/0005-a-span-names-an-item-or-a-file.md)).
@@ -100,7 +104,7 @@ A code is a promise in four parts, and a row that cannot fill all four is not re
 - Its own issue, titled with its type, describing the condition and giving the smallest program that produces it.
 - The number comes from its class's next free slot. Numbers are never chosen for readability; a gap is normal.
 - If it is an error that a warning becomes, the digits are kept and only the letter changes.
-- The row lands in this table in the same PR as the behavior that first raises it, and the per-code page (§6) is written then too.
+- The row lands in this table in the same PR as the behavior that first raises it, and the per-code page (§6) is written then too. Where the unit that must refuse a program is blocked on the absence of a code, the code, its row, and the sentence that names it in the governing document land first, and the case and the page land with the behavior that first raises it.
 
 ## 6. Per-code pages
 

@@ -37,9 +37,11 @@ The rules are Rust's, with one simplification that makes them checkable per bloc
 - **R2.** While a shared borrow is live, the place is not assigned, moved, or mutably borrowed.
 - **R3.** While an exclusive borrow is live, no other borrow of the place is live and the place is not read, assigned, or moved directly.
 - **R4.** A place is borrowed from the place, not from the value: `&s.field` borrows `s.field` and leaves the rest of `s` usable.
-- **R5.** A reference may not outlive the value it refers to, and a function may only return a reference derived from its parameters (§4).
+- **R5.** A reference may not outlive the value it refers to, and a function may only return a reference derived from its parameters (§4). A reference used after its referent has been dropped is `WARP-E0208 reference-outlives-referent`, and a reference a function returns that no parameter gives a lifetime to is `WARP-E0209 returned-reference-not-derived`.
 - **R6.** Passing a `&mut` variable where `&mut T` is expected reborrows it for the length of the call, which is why two consecutive calls taking `&mut x` are accepted.
 - **R7.** An access through a reference — `r.field` (a field name or a tuple index), `r[i]`, `r.len` — borrows the place it denotes, which is in the referent and not in the binding that holds `r`. The borrow is shared when `r` is a `&T`, and shared when `r` is a `&mut T` too unless the access is itself the place being assigned, which borrows exclusively. It is a temporary, so R1 ends it — at the read when what the access yields holds no reference, and at the end of its statement otherwise — and what the access yields is [types.md](types.md) §3's rule.
+
+**A use of a place that its live borrow does not permit is `WARP-E0206 use-while-borrowed`**, and the diagnostic carries the place and the kind of the borrow that is live. R2's write, move, or second mutable borrow under a shared borrow and R3's read, move, or borrow under an exclusive one are one condition — a place used while it is still lent — so they are one code.
 
 **What R1 costs:** a program that updates a value through a borrow and then reads it in the same block must end the borrow first, by scoping it, whenever the read yields a reference — `let x = &values[0]` before a later `push(values, v)` is refused for that reason. A read that copies is not one of those, which is what keeps the append idiom `values[values.len] = value` legal. The language accepts a superset later — non-lexical lifetimes — without changing any program that compiles today, which is the only direction a restriction may move.
 
@@ -62,7 +64,7 @@ The rules are Rust's, with one simplification that makes them checkable per bloc
 ## 6. Mutation
 
 - `let name = expr` binds immutably; `let mut name = expr` binds mutably.
-- `place = expr` assigns; there is no compound assignment (`x = x + 1` is the one spelling, per R1).
+- `place = expr` assigns; there is no compound assignment (`x = x + 1` is the one spelling, per R1). An assignment whose target is neither rooted in a `mut` binding nor reached through a `&mut` is `WARP-E0207 assignment-to-immutable`.
 - Mutation happens through a mutable local or through an exclusive borrow. There is no interior mutability: no `Cell`, no `RefCell`, no shared counter that any two places in a program can write.
 
 ## 7. Function values
