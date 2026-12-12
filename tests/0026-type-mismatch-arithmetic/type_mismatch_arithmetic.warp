@@ -1,0 +1,5 @@
+module type_mismatch_arithmetic
+
+fn add(a: Int, b: U32) -> Int {
+    a + b
+}

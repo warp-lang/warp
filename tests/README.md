@@ -9,8 +9,11 @@ Each directory here is a case whose program the language rejects, and whose
 
 The `0xxx` class is the codes a compiler can produce before or while it builds a
 tree: file conditions, lexical ones, and the shape of the items and expressions.
-Sixteen of them are reachable today and each has a case here; the rest need a
-package root.
+Eighteen of them are reachable today and each has a case here; the rest need a
+package root. `E0101` holds six of the eighteen, one per position
+[types.md](../docs/types.md) §3 and §7 name, because the fix property proves one
+fix at a time: a case holding two `E0101`s would still see the code firing after
+either fix.
 
 | Code | Template | Case |
 | --- | --- | --- |
@@ -30,6 +33,8 @@ package root.
 | `WARP-E0018` | `unterminated-string` | [`0018-unterminated-string`](0018-unterminated-string/) |
 | `WARP-E0019` | `unexpected-token` | [`0019-unexpected-token`](0019-unexpected-token/) |
 | `WARP-E0020` | `unclosed-delimiter` | [`0020-unclosed-delimiter`](0020-unclosed-delimiter/) |
+| `WARP-E0101` | `type-mismatch` | [`0022-type-mismatch-argument`](0022-type-mismatch-argument/), [`0023-type-mismatch-return`](0023-type-mismatch-return/), [`0024-type-mismatch-let`](0024-type-mismatch-let/), [`0025-type-mismatch-condition`](0025-type-mismatch-condition/), [`0026-type-mismatch-arithmetic`](0026-type-mismatch-arithmetic/), [`0027-type-mismatch-no-cast`](0027-type-mismatch-no-cast/) |
+| `WARP-E0103` | `argument-count-mismatch` | [`0021-argument-count-mismatch`](0021-argument-count-mismatch/) |
 
 ## Which codes do not, and why
 
@@ -48,15 +53,20 @@ Each of these gets its case in the pull request that makes the code reachable �
 a case and the behavior it demands land together ([corpus.md](../docs/corpus.md)
 §7).
 
-## Where a parse diagnostic points
+## Where a diagnostic points
 
 A diagnostic about an item points into the item's printed form, and a diagnostic
 about a file points into the file's bytes ([contract §6](../docs/toolchain-api.md)).
-Parse diagnostics point into the file for now, because the tree holds no spans
-([grammar.md](../docs/grammar.md) §7) and the printer that recomputes an item's
-span arrives with milestone 4. Every expected file here says `span.file`; none
-says `span.item`. That changes once there is a printer, and it changes in the
-pull requests that add it, not silently.
+Which shape a case's expected file says is decided by what raises the diagnostic:
+
+- `0001` to `0020` say `span.file`. They are raised while the file is read,
+  before a tree exists, so there is no item to point into ([grammar.md](../docs/grammar.md) §7).
+- `0021` to `0027` say `span.item`. The checker raises them against an item, and
+  an item's span is an offset into that item's printed form, which is why each
+  also carries an `item` ID ([contract §6](../docs/toolchain-api.md)).
+
+A case that moves from one shape to the other changes in the pull request that
+moves it, not silently.
 
 ## Changing an expected file
 

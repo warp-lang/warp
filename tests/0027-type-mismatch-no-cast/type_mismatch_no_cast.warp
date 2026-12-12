@@ -1,0 +1,5 @@
+module type_mismatch_no_cast
+
+fn bad(s: &String) -> Int {
+    s
+}

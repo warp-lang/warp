@@ -1,0 +1,6 @@
+module type_mismatch_let
+
+fn bad(x: Int) -> () {
+    let n: U32 = x
+    ()
+}

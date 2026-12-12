@@ -1,0 +1,9 @@
+module type_mismatch_condition
+
+fn bad(x: Int) -> Int {
+    if x {
+        1
+    } else {
+        0
+    }
+}

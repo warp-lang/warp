@@ -1,0 +1,5 @@
+module type_mismatch_return
+
+fn bad(u: U32) -> Int {
+    return u
+}
