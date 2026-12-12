@@ -18,7 +18,7 @@
 {
   "code": "WARP-E0508",
   "severity": "error",
-  "span": { "file": "ids/kb4m2nq7v3x0t8z5r1y6p9cwsd.id", "from": 0, "to": 137 },
+  "span": { "file": "ids/kb4m2nq7v3x0t8z5r1y6p9cwsd.id", "from": 0, "to": 136 },
   "message": {
     "template": "record-disagrees-with-tree",
     "params": {
@@ -31,10 +31,10 @@
 }
 ```
 
-`137` is that record's length in bytes — its one canonical line and its `\n`. The record's `docs` URL and the absence of `fix` are §6's, not this record's: a fix is "none" for `E0508` because which of the record and the text is right is not derivable, so the field is absent, as it is for every code without one.
+`136` is the length of that record's canonical text in bytes, and the span covers exactly the bytes `record` carries; the file's line ending is outside it. The record's `docs` URL and the absence of `fix` are §6's, not this record's: a fix is "none" for `E0508` because which of the record and the text is right is not derivable, so the field is absent, as it is for every code without one.
 
 - **The span borrows the file case.** A record is addressed by its path from the package root the way a file is, and the case the code exists for has no item to span, so the item case is not available where it would matter. Its offsets are byte offsets into the record's own bytes, which §3 of [identity.md](../identity.md) fixes as one canonical line ending in `\n`, and which a checkout never converts ([files.md](../files.md) §1).
-- **`to` is the whole record**, line ending included: `0` to the file's length. Which of the record's keys is wrong is precisely what is not derivable — that is why the code offers no fix — so the record's whole claim is the extent of the disagreement.
+- **The span covers the record's whole claim**, `0` to the length of its canonical text, and stops before the line ending. Which of the record's keys is wrong is precisely what is not derivable — that is why the code offers no fix — so the record's whole claim is the extent of the disagreement, and the bytes `[from, to)` are exactly the value `record` carries, which a client can check without opening the file.
 - **The top-level `item` is absent.** §6 makes `item` present exactly when the span is an item's, and a client must read `item` as optional; this diagnostic says so by not carrying one.
 - **The ID is a parameter, not the address.** `message.params.item` is the ID the record's file name gives it, so the link from the diagnostic to the identity survives even though the span is a file's.
 - **`record` is the record's canonical JSON text**, its one line without the line ending: a client shows what the file says rather than a re-encoding of it, and a reviewer comparing a record in a diff sees the same bytes in both places.
